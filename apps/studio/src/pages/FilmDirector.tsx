@@ -292,6 +292,13 @@ export function FilmDirector() {
           >
             Dialogue
           </button>
+          <button
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm"
+            onClick={() => setView('render')}
+            type="button"
+          >
+            Render
+          </button>
         </div>
       </header>
 

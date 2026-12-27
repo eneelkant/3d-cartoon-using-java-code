@@ -146,18 +146,19 @@ export function registerPrompts(server: McpServer): void {
   server.registerPrompt(
     'cartoon_optimize_render',
     {
-      description: 'Choose a safe render preset and queue a job',
+      description: 'Optimize render settings for host limits',
       argsSchema: {
         projectId: z.string(),
-        quality: z.string().optional().describe('preview|standard|fullHd'),
+        quality: z.string().optional().describe('preview|standard|high|ultra'),
       },
     },
     async ({ projectId, quality }) =>
       userText(
         [
-          `Optimize and render project ${projectId}.`,
-          `Preferred quality: ${quality ?? 'preview'}.`,
-          'Respect maxSeconds limits, use idempotencyKey, create job, poll until completed/failed, return output metadata from ffprobe validation.',
+          `Optimize render settings for project ${projectId}.`,
+          `Preferred profile: ${quality ?? 'standard'}.`,
+          'Call cartoon_render_profiles and cartoon_render_system_status; refuse ultra/4K when host maxWidth/maxHeight cannot support it.',
+          'Use cartoon_render_validate, then cartoon_render_submit with idempotencyKey; poll cartoon_render_get; return ffprobe metadata.',
         ].join('\n'),
       ),
   );
@@ -293,12 +294,19 @@ export function registerPrompts(server: McpServer): void {
   server.registerPrompt(
     'cartoon_prepare_film_for_rendering',
     {
-      description: 'Prepare a film for rendering',
+      description: 'Prepare a film for final rendering',
       argsSchema: { projectId: z.string() },
     },
     async ({ projectId }) =>
       userText(
-        `Validate continuity for ${projectId}, confirm transitions via cartoon_film_preview, then cartoon_film_render with preview or standard preset. Poll cartoon_get_render_job until completed.`,
+        [
+          `Prepare film ${projectId} for final rendering.`,
+          '1) cartoon_film_validate_continuity',
+          '2) cartoon_film_preview / dialogue + audio mix checks',
+          '3) cartoon_render_validate for the chosen profile',
+          '4) cartoon_render_submit (or cartoon_render_preview for a short smoke)',
+          '5) Poll cartoon_render_get until completed/failed; list artifacts with cartoon_render_artifact_list.',
+        ].join('\n'),
       ),
   );
 
@@ -344,6 +352,64 @@ export function registerPrompts(server: McpServer): void {
         `For ${projectId}: place procedural ambience/SFX with cartoon_add_audio_track, enable ducking via cartoon_configure_audio / mix settings, run cartoon_audio_mix_preview, export subtitles, then cartoon_film_audio_render.`,
       ),
   );
+
+  server.registerPrompt(
+    'cartoon_diagnose_failed_render',
+    {
+      description: 'Diagnose a failed render job',
+      argsSchema: { jobId: z.string() },
+    },
+    async ({ jobId }) =>
+      userText(
+        [
+          `Diagnose failed render job ${jobId}.`,
+          'Use cartoon_render_get, cartoon_render_worker_status, and cartoon_render_system_status.',
+          'Classify errorClass (validation vs transient). Only cartoon_render_retry when retryable.',
+          'Check missing assets, FFmpeg failures, browser crashes, and host dimension limits.',
+        ].join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_render_selected_scenes',
+    {
+      description: 'Render selected scenes from a film',
+      argsSchema: {
+        projectId: z.string(),
+        sceneIds: z.string().describe('Comma-separated scene ids'),
+        profileId: z.string().optional(),
+      },
+    },
+    async ({ projectId, sceneIds, profileId }) =>
+      userText(
+        [
+          `Render selected scenes for ${projectId}: ${sceneIds}.`,
+          `Profile: ${profileId ?? 'preview'}.`,
+          'Submit one cartoon_render_submit per sceneId (scene scope). Poll each job; summarize outputs.',
+        ].join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_generate_production_output',
+    {
+      description: 'Generate a production-quality film output',
+      argsSchema: {
+        projectId: z.string(),
+        profileId: z.string().optional().describe('standard|high|ultra'),
+      },
+    },
+    async ({ projectId, profileId }) =>
+      userText(
+        [
+          `Produce a production-quality render for ${projectId}.`,
+          `Preferred profile: ${profileId ?? 'standard'}.`,
+          'Validate continuity and audio, cartoon_render_validate, then cartoon_render_submit with includeAudio=true.',
+          'Wait for completion; verify streams via job.outputMeta; list artifacts.',
+          'Do not claim ultra/4K succeeded unless host limits allow it.',
+        ].join('\n'),
+      ),
+  );
 }
 
-export const PROMPT_COUNT = 21;
+export const PROMPT_COUNT = 24;

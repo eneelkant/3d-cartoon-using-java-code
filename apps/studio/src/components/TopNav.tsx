@@ -39,19 +39,11 @@ export function TopNav() {
         <NavButton onClick={() => setView('characters')}>Characters</NavButton>
         <NavButton onClick={() => setView('director')}>Film Director</NavButton>
         <NavButton onClick={() => setView('dialogue')}>Dialogue Studio</NavButton>
+        <NavButton onClick={() => setView('render')}>Render</NavButton>
         <NavButton onClick={saveProject}>Save</NavButton>
         <NavButton onClick={undo}>Undo</NavButton>
         <NavButton onClick={redo}>Redo</NavButton>
         <NavButton onClick={() => setPlaying(true)}>Preview</NavButton>
-        <NavButton
-          onClick={() =>
-            alert(
-              'Render: run `pnpm render:example` or the renderer CLI locally. Studio preview is interactive; MP4 export uses Playwright + FFmpeg.',
-            )
-          }
-        >
-          Render
-        </NavButton>
         <NavButton onClick={exportProject}>Export</NavButton>
         <NavButton onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? 'Light' : 'Dark'}

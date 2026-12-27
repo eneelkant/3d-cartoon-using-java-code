@@ -81,8 +81,7 @@ function startStaticServer(root: string): Promise<{ port: number; close: () => P
       }
       resolve({
         port: address.port,
-        close: () =>
-          new Promise((res, rej) => server.close((err) => (err ? rej(err) : res()))),
+        close: () => new Promise((res, rej) => server.close((err) => (err ? rej(err) : res()))),
       });
     });
   });
@@ -93,10 +92,7 @@ async function main(): Promise<void> {
   const outRel = arg('--out', 'render-output/elephant-monkey')!;
   const outDir = assertSafePath(workspace, outRel);
   const preset = (arg('--preset', 'preview') ?? 'preview') as
-    | 'preview'
-    | 'standard'
-    | 'fullHd'
-    | 'ultraHd';
+    'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
   const format = (arg('--format', 'mp4') ?? 'mp4') as 'mp4' | 'webm' | 'pngSequence';
   const cancel = new CancelToken();
   process.on('SIGINT', () => cancel.cancel());
@@ -104,12 +100,17 @@ async function main(): Promise<void> {
   const project = await loadProject();
   const maxSeconds = Number(arg('--max-seconds') ?? project.timeline.duration ?? 1);
   const renderDuration = Math.min(project.timeline.duration || 1, Math.max(0.5, maxSeconds));
+  const widthOverride = arg('--width');
+  const heightOverride = arg('--height');
   const config = RenderConfigSchema.parse({
-    preset,
+    preset: preset === 'high' ? 'high' : preset,
     format,
     fps: project.timeline.fps || 24,
     outputDir: outDir,
     includeAudio: !hasFlag('--no-audio'),
+    width: widthOverride ? Number(widthOverride) : undefined,
+    height: heightOverride ? Number(heightOverride) : undefined,
+    aspectRatio: widthOverride || heightOverride ? 'custom' : '16:9',
   });
   const dims = resolveDimensions(config);
   const frames = totalFrames(renderDuration, dims.fps);
@@ -170,10 +171,7 @@ async function main(): Promise<void> {
       const audioRoot = path.join(outDir, 'dialogue-wav');
       await fs.mkdir(audioRoot, { recursive: true });
       const tts = new EspeakTtsProvider();
-      const profiles = [
-        ...(project.audio?.voiceProfiles ?? []),
-        ...DEFAULT_VOICE_PROFILES,
-      ];
+      const profiles = [...(project.audio?.voiceProfiles ?? []), ...DEFAULT_VOICE_PROFILES];
 
       for (const clip of project.audio?.dialogue ?? []) {
         if (!clip.lipSync?.events?.length) {

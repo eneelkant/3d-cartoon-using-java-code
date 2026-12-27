@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const RenderPresetIdSchema = z.enum(['preview', 'standard', 'fullHd', 'ultraHd']);
+export const RenderPresetIdSchema = z.enum(['preview', 'standard', 'fullHd', 'ultraHd', 'high']);
 export type RenderPresetId = z.infer<typeof RenderPresetIdSchema>;
 
 export const AspectRatioSchema = z.enum(['16:9', '9:16', '1:1', 'custom']);
@@ -19,9 +19,10 @@ export const RenderPresetSchema = z.object({
 export type RenderPreset = z.infer<typeof RenderPresetSchema>;
 
 export const RENDER_PRESETS: Record<RenderPresetId, RenderPreset> = {
-  preview: { id: 'preview', label: 'Preview 480p', width: 854, height: 480, fps: 24 },
+  preview: { id: 'preview', label: 'Preview 480p (fast)', width: 854, height: 480, fps: 24 },
   standard: { id: 'standard', label: 'Standard 720p', width: 1280, height: 720, fps: 24 },
   fullHd: { id: 'fullHd', label: 'Full HD 1080p', width: 1920, height: 1080, fps: 24 },
+  high: { id: 'high', label: 'High 1440p', width: 2560, height: 1440, fps: 24 },
   ultraHd: { id: 'ultraHd', label: 'Ultra HD 4K', width: 3840, height: 2160, fps: 24 },
 };
 

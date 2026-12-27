@@ -1,12 +1,16 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { DEFAULT_APPEARANCES, listAnimationClips } from '@cartoon/character-engine';
+import { listProductionProfiles } from '@cartoon/rendering-engine';
 import { checkSystemHealth } from '../jobs/validate-output.js';
+import { workerSystemStatus } from '../jobs/workers.js';
+import { artifactStore } from '../store/artifact-store.js';
 import { jobStore } from '../store/job-store.js';
 import { characterLibraryStore } from '../store/character-library-store.js';
 import { projectRepo } from '../store/project-repo.js';
 import { getWorkspaceRoot } from '../workspace.js';
 import { TOOL_COUNT } from '../tools/register.js';
 import { metricsSnapshot } from '../metrics.js';
+import { LIMITS } from '../limits.js';
 
 function textContents(uri: string, data: unknown) {
   return {
@@ -167,6 +171,20 @@ export function registerResources(server: McpServer): void {
   );
 
   server.registerResource(
+    'render-jobs',
+    'cartoon://render-jobs',
+    {
+      title: 'Render jobs',
+      description: 'Recent production render jobs',
+      mimeType: 'application/json',
+    },
+    async (uri) => {
+      const jobs = await jobStore.list(50);
+      return textContents(uri.href, { jobs });
+    },
+  );
+
+  server.registerResource(
     'render-job',
     new ResourceTemplate('cartoon://render-jobs/{jobId}', {
       list: undefined,
@@ -179,6 +197,59 @@ export function registerResources(server: McpServer): void {
       const job = await jobStore.get(String(vars.jobId));
       if (!job) throw new Error('Job not found');
       return textContents(uri.href, job);
+    },
+  );
+
+  server.registerResource(
+    'render-profiles',
+    'cartoon://render-profiles',
+    {
+      title: 'Render profiles',
+      description: 'Production render profiles with host limit notes',
+      mimeType: 'application/json',
+    },
+    async (uri) =>
+      textContents(uri.href, {
+        profiles: listProductionProfiles(),
+        hostLimits: { maxWidth: LIMITS.maxWidth, maxHeight: LIMITS.maxHeight },
+        note: 'ultra/4K is hardware-dependent and refused when above host limits.',
+      }),
+  );
+
+  server.registerResource(
+    'render-workers',
+    'cartoon://render-workers',
+    {
+      title: 'Render workers',
+      description: 'Local worker registry (remote workers are not implemented)',
+      mimeType: 'application/json',
+    },
+    async (uri) => textContents(uri.href, workerSystemStatus()),
+  );
+
+  server.registerResource(
+    'render-artifacts',
+    'cartoon://render-artifacts',
+    {
+      title: 'Render artifacts',
+      mimeType: 'application/json',
+    },
+    async (uri) => textContents(uri.href, { artifacts: await artifactStore.list({ limit: 100 }) }),
+  );
+
+  server.registerResource(
+    'render-artifact',
+    new ResourceTemplate('cartoon://render-artifacts/{artifactId}', {
+      list: undefined,
+    }),
+    {
+      title: 'Render artifact',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const artifact = await artifactStore.get(String(vars.artifactId));
+      if (!artifact) throw new Error('Artifact not found');
+      return textContents(uri.href, artifact);
     },
   );
 
@@ -334,6 +405,14 @@ export function registerResources(server: McpServer): void {
           lipSync: 'approximate text-duration visemes',
           formats: ['wav', 'mp3', 'ogg', 'm4a'],
         },
+        rendering: {
+          localWorkers: true,
+          remoteWorkers: false,
+          profiles: ['preview', 'standard', 'high', 'ultra'],
+          maxConcurrentRenders: LIMITS.maxConcurrentRenders,
+          maxWidth: LIMITS.maxWidth,
+          maxHeight: LIMITS.maxHeight,
+        },
       }),
   );
 
@@ -356,5 +435,5 @@ export function registerResources(server: McpServer): void {
   );
 }
 
-export const RESOURCE_STATIC_COUNT = 5;
-export const RESOURCE_TEMPLATE_COUNT = 12;
+export const RESOURCE_STATIC_COUNT = 9;
+export const RESOURCE_TEMPLATE_COUNT = 13;

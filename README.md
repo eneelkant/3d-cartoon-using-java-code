@@ -16,9 +16,10 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 - Environments (jungle, beach, village, indoor, …), style presets, camera keyframes, lighting, fog, soft shadows
 - Interactive studio: viewport, timeline, scene/character/film editors, undo/redo, save/export
 - Local deterministic rendering via Playwright + FFmpeg (MP4 / WebM / PNG) with mixed audio + visemes
+- **Production render engine**: persistent jobs, priority queue, local workers, profiles (720p–4K gated), artifacts, Render Dashboard
 - Offline espeak-ng TTS, procedural audio bed, dialogue ducking, subtitle cues
 - Agent Skill + Cursor / Claude / Codex / Gemini docs
-- Production MCP server (`cartoon_*` project, character, film, and audio tools)
+- Production MCP server (`cartoon_*` project, character, film, audio, and render tools)
 - Vitest + Playwright CI
 
 ## Architecture
@@ -71,6 +72,15 @@ pnpm render:example
 ```
 
 Output lands in `render-output/elephant-monkey/film.mp4`.
+
+### Production render queue (MCP)
+
+```bash
+# Submit via MCP tools: cartoon_render_submit / cartoon_render_get
+# Or open Studio → Render Dashboard (configure MCP HTTP base + bearer token)
+```
+
+Docs: [RENDER-ARCHITECTURE.md](docs/RENDER-ARCHITECTURE.md) · [RENDER-MCP.md](docs/RENDER-MCP.md)
 
 ## Example prompt
 

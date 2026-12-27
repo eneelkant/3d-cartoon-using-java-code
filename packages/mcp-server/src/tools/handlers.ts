@@ -12,6 +12,9 @@ import {
   validateAudioUpload,
 } from '@cartoon/audio-engine/node';
 import { createId, nowIso } from '@cartoon/project-core';
+import { listProductionProfiles, validateProductionProfile } from '@cartoon/rendering-engine';
+import { artifactStore } from '../store/artifact-store.js';
+import { workerSystemStatus } from '../jobs/workers.js';
 import {
   CHARACTER_PRESETS,
   createCharacter,
@@ -527,8 +530,13 @@ export async function cartoonConfigureEnvironment(args: {
 export async function cartoonCreateRenderJob(args: {
   projectId: string;
   sceneId?: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  shotId?: string;
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
+  profileId?: 'preview' | 'standard' | 'high' | 'ultra';
   format?: 'mp4' | 'webm' | 'pngSequence';
+  includeAudio?: boolean;
+  burnSubtitles?: boolean;
+  priority?: 'low' | 'normal' | 'high' | 'urgent';
   maxSeconds?: number;
   idempotencyKey?: string;
 }) {
@@ -545,8 +553,17 @@ export async function cartoonGetRenderJob(args: { jobId: string }) {
   return { job };
 }
 
-export async function cartoonListRenderJobs(args: { limit?: number }) {
-  return { jobs: await renderService.listJobs(args.limit ?? 50) };
+export async function cartoonListRenderJobs(args: {
+  limit?: number;
+  projectId?: string;
+  status?: string;
+}) {
+  return {
+    jobs: await renderService.listJobs(args.limit ?? 50, {
+      projectId: args.projectId,
+      status: args.status as import('../jobs/types.js').RenderJobStatus | undefined,
+    }),
+  };
 }
 
 export async function cartoonCancelRenderJob(args: { jobId: string }) {
@@ -556,13 +573,15 @@ export async function cartoonCancelRenderJob(args: { jobId: string }) {
 export async function cartoonRenderScene(args: {
   projectId: string;
   sceneId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
+  profileId?: 'preview' | 'standard' | 'high' | 'ultra';
   idempotencyKey?: string;
 }) {
   const job = await renderService.createJob({
     projectId: args.projectId,
     sceneId: args.sceneId,
     preset: args.preset ?? 'preview',
+    profileId: args.profileId ?? 'preview',
     format: 'mp4',
     maxSeconds: LIMITS.maxRenderSeconds,
     idempotencyKey: args.idempotencyKey,
@@ -572,17 +591,21 @@ export async function cartoonRenderScene(args: {
 
 export async function cartoonRenderFilm(args: {
   projectId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
+  profileId?: 'preview' | 'standard' | 'high' | 'ultra';
   format?: 'mp4' | 'webm' | 'pngSequence';
   maxSeconds?: number;
   idempotencyKey?: string;
+  includeAudio?: boolean;
 }) {
   const job = await renderService.createJob({
     projectId: args.projectId,
     preset: args.preset ?? 'preview',
+    profileId: args.profileId ?? 'preview',
     format: args.format ?? 'mp4',
     maxSeconds: args.maxSeconds,
     idempotencyKey: args.idempotencyKey,
+    includeAudio: args.includeAudio,
   });
   return { job };
 }
@@ -694,7 +717,7 @@ export async function cartoonConfigureAudio(args: { projectId: string; masterVol
 
 export async function cartoonExportVideo(args: {
   projectId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
   idempotencyKey?: string;
 }) {
   return cartoonRenderFilm({
@@ -707,7 +730,7 @@ export async function cartoonExportVideo(args: {
 
 export async function cartoonExportFrames(args: {
   projectId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
   maxSeconds?: number;
 }) {
   return cartoonRenderFilm({
@@ -1314,10 +1337,12 @@ export async function cartoonFilmPreview(args: { projectId: string }) {
 
 export async function cartoonFilmRender(args: {
   projectId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
+  profileId?: 'preview' | 'standard' | 'high' | 'ultra';
   format?: 'mp4' | 'webm' | 'pngSequence';
   sceneId?: string;
   idempotencyKey?: string;
+  includeAudio?: boolean;
 }) {
   const project = await projectRepo.require(args.projectId);
   if (args.sceneId) {
@@ -1328,8 +1353,10 @@ export async function cartoonFilmRender(args: {
     projectId: args.projectId,
     sceneId: args.sceneId,
     preset: args.preset ?? 'preview',
+    profileId: args.profileId,
     format: args.format ?? 'mp4',
     idempotencyKey: args.idempotencyKey,
+    includeAudio: args.includeAudio,
   });
   return { job };
 }
@@ -1716,13 +1743,11 @@ export async function cartoonAudioTrackUpdate(args: {
   return { track };
 }
 
-export async function cartoonAudioMixPreview(args: {
-  projectId: string;
-  duration?: number;
-}) {
+export async function cartoonAudioMixPreview(args: { projectId: string; duration?: number }) {
   const project = await projectRepo.require(args.projectId);
   ensureAudioDefaults(project);
-  const duration = args.duration ?? Math.max(1, totalFilmDuration(project) || project.timeline.duration || 1);
+  const duration =
+    args.duration ?? Math.max(1, totalFilmDuration(project) || project.timeline.duration || 1);
   const dialogueWavPaths: Record<string, string> = {};
   for (const d of project.audio.dialogue) {
     if (!d.audioAssetId) continue;
@@ -1731,11 +1756,12 @@ export async function cartoonAudioMixPreview(args: {
   }
   const clips = project.audio.clips.map((c) => ({
     ...c,
-    src: c.src?.startsWith('/') || (c.src && path.isAbsolute(c.src))
-      ? c.src
-      : c.src
-        ? resolveWorkspacePath(c.src)
-        : undefined,
+    src:
+      c.src?.startsWith('/') || (c.src && path.isAbsolute(c.src))
+        ? c.src
+        : c.src
+          ? resolveWorkspacePath(c.src)
+          : undefined,
   }));
   const wav = await mixProjectAudioToWav({
     clips,
@@ -1764,10 +1790,7 @@ export async function cartoonSubtitleGenerate(args: { projectId: string }) {
   return { subtitles: project.audio.subtitles };
 }
 
-export async function cartoonSubtitleExport(args: {
-  projectId: string;
-  format: 'srt' | 'vtt';
-}) {
+export async function cartoonSubtitleExport(args: { projectId: string; format: 'srt' | 'vtt' }) {
   const project = await projectRepo.require(args.projectId);
   ensureAudioDefaults(project);
   const cues = project.audio.subtitles.length
@@ -1782,12 +1805,17 @@ export async function cartoonSubtitleExport(args: {
   const abs = resolveWorkspacePath(rel);
   await ensureDir(path.dirname(abs));
   await fs.writeFile(abs, body, 'utf8');
-  return { relativePath: rel, format: args.format, cueCount: cues.length, preview: body.slice(0, 400) };
+  return {
+    relativePath: rel,
+    format: args.format,
+    cueCount: cues.length,
+    preview: body.slice(0, 400),
+  };
 }
 
 export async function cartoonFilmAudioRender(args: {
   projectId: string;
-  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd' | 'high';
   idempotencyKey?: string;
 }) {
   const project = await projectRepo.require(args.projectId);
@@ -1805,4 +1833,131 @@ export async function cartoonFilmAudioRender(args: {
     format: 'mp4',
     idempotencyKey: args.idempotencyKey,
   });
+}
+
+// —— P005 Production Rendering ——
+
+export async function cartoonRenderSubmit(args: {
+  projectId: string;
+  profileId?: 'preview' | 'standard' | 'high' | 'ultra';
+  sceneId?: string;
+  shotId?: string;
+  format?: 'mp4' | 'webm' | 'pngSequence';
+  includeAudio?: boolean;
+  burnSubtitles?: boolean;
+  priority?: 'low' | 'normal' | 'high' | 'urgent';
+  maxSeconds?: number;
+  idempotencyKey?: string;
+}) {
+  return cartoonCreateRenderJob({
+    projectId: args.projectId,
+    sceneId: args.sceneId,
+    shotId: args.shotId,
+    profileId: args.profileId ?? 'preview',
+    format: args.format,
+    includeAudio: args.includeAudio,
+    burnSubtitles: args.burnSubtitles,
+    priority: args.priority,
+    maxSeconds: args.maxSeconds,
+    idempotencyKey: args.idempotencyKey,
+  });
+}
+
+export async function cartoonRenderList(args: {
+  limit?: number;
+  projectId?: string;
+  status?: string;
+}) {
+  return cartoonListRenderJobs(args);
+}
+
+export async function cartoonRenderGet(args: { jobId: string }) {
+  return cartoonGetRenderJob(args);
+}
+
+export async function cartoonRenderCancel(args: { jobId: string }) {
+  return cartoonCancelRenderJob(args);
+}
+
+export async function cartoonRenderRetry(args: { jobId: string }) {
+  return { job: await renderService.retryJob(args.jobId) };
+}
+
+export async function cartoonRenderPrioritize(args: {
+  jobId: string;
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+}) {
+  return { job: await renderService.prioritizeJob(args.jobId, args.priority) };
+}
+
+export async function cartoonRenderProfiles() {
+  return {
+    profiles: listProductionProfiles(),
+    limits: { maxWidth: LIMITS.maxWidth, maxHeight: LIMITS.maxHeight },
+    note: 'ultra/4K is hardware-dependent and refused when above host limits.',
+  };
+}
+
+export async function cartoonRenderValidate(args: {
+  profileId: 'preview' | 'standard' | 'high' | 'ultra';
+}) {
+  const result = validateProductionProfile(args.profileId, {
+    maxWidth: LIMITS.maxWidth,
+    maxHeight: LIMITS.maxHeight,
+  });
+  return result;
+}
+
+export async function cartoonRenderPreview(args: {
+  projectId: string;
+  sceneId?: string;
+  idempotencyKey?: string;
+}) {
+  return cartoonCreateRenderJob({
+    projectId: args.projectId,
+    sceneId: args.sceneId,
+    profileId: 'preview',
+    preset: 'preview',
+    format: 'mp4',
+    maxSeconds: Math.min(5, LIMITS.maxRenderSeconds),
+    priority: 'high',
+    idempotencyKey: args.idempotencyKey,
+  });
+}
+
+export async function cartoonRenderHistory(args: { projectId?: string; limit?: number }) {
+  const jobs = await renderService.listJobs(args.limit ?? 50, { projectId: args.projectId });
+  return {
+    jobs: jobs.filter((j) => ['completed', 'failed', 'cancelled'].includes(j.status)),
+  };
+}
+
+export async function cartoonRenderArtifactList(args: {
+  projectId?: string;
+  jobId?: string;
+  limit?: number;
+}) {
+  return { artifacts: await artifactStore.list(args) };
+}
+
+export async function cartoonRenderArtifactGet(args: { artifactId: string }) {
+  const artifact = await artifactStore.get(args.artifactId);
+  if (!artifact) throw new Error('Artifact not found');
+  return { artifact };
+}
+
+export async function cartoonRenderWorkerStatus() {
+  return workerSystemStatus();
+}
+
+export async function cartoonRenderSystemStatus() {
+  return renderService.systemStatus();
+}
+
+export async function cartoonRenderQueuePause() {
+  return renderService.pauseQueue();
+}
+
+export async function cartoonRenderQueueResume() {
+  return renderService.resumeQueue();
 }

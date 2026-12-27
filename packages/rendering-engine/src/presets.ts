@@ -10,7 +10,11 @@ export function getRenderPreset(id: RenderPresetId): RenderPreset {
   return RENDER_PRESETS[id];
 }
 
-export function resolveDimensions(config: RenderConfig): { width: number; height: number; fps: number } {
+export function resolveDimensions(config: RenderConfig): {
+  width: number;
+  height: number;
+  fps: number;
+} {
   const preset = getRenderPreset(config.preset);
   let width = config.width ?? preset.width;
   let height = config.height ?? preset.height;
@@ -25,6 +29,9 @@ export function resolveDimensions(config: RenderConfig): { width: number; height
     } else if (config.preset === 'standard') {
       width = Math.round(width * (720 / 1080));
       height = Math.round(height * (720 / 1080));
+    } else if (config.preset === 'high') {
+      width = Math.round(width * (1440 / 1080));
+      height = Math.round(height * (1440 / 1080));
     } else if (config.preset === 'ultraHd') {
       width = Math.round(width * (2160 / 1080));
       height = Math.round(height * (2160 / 1080));
