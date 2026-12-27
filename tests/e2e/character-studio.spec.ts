@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('opens Character Studio and creates from description', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Launch Studio' }).first().click();
   await page.getByRole('button', { name: 'Character Studio' }).click();
   await expect(page.getByText(/Character Studio ·/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible({ timeout: 15_000 });

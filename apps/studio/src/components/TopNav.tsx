@@ -27,11 +27,12 @@ export function TopNav() {
     <header className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 px-4 py-3 backdrop-blur">
       <button
         className="brand text-left text-lg font-extrabold"
-        onClick={() => setView('dashboard')}
+        onClick={() => setView('showcase')}
         type="button"
       >
         3D Cartoon Animator Pro
       </button>
+      <NavButton onClick={() => setView('dashboard')}>Studio Home</NavButton>
       <div className="min-w-0 flex-1 truncate text-sm text-[var(--muted)]">
         {project?.metadata.name ?? 'No project'} · {status}
       </div>

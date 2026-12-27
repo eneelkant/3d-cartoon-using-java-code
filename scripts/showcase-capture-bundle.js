@@ -29660,7 +29660,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// packages/shared-types/dist/vec.js
+// packages/shared-types/src/vec.ts
 var Vec2Schema = external_exports.object({
   x: external_exports.number(),
   y: external_exports.number()
@@ -29682,7 +29682,7 @@ var EasingSchema = external_exports.enum([
   "bounceOut"
 ]);
 
-// packages/shared-types/dist/camera.js
+// packages/shared-types/src/camera.ts
 var CameraTypeSchema = external_exports.enum(["perspective", "orthographic"]);
 var CameraKeyframeSchema = external_exports.object({
   time: external_exports.number().nonnegative(),
@@ -29701,7 +29701,7 @@ var CameraConfigSchema = external_exports.object({
   keyframes: external_exports.array(CameraKeyframeSchema).default([])
 });
 
-// packages/shared-types/dist/lighting.js
+// packages/shared-types/src/lighting.ts
 var LightTypeSchema = external_exports.enum(["ambient", "directional", "point", "spot"]);
 var LightSchema = external_exports.object({
   id: external_exports.string().min(1),
@@ -29730,7 +29730,7 @@ var LightingConfigSchema = external_exports.object({
   shadows: external_exports.boolean().default(true)
 });
 
-// packages/shared-types/dist/character.js
+// packages/shared-types/src/character.ts
 var CharacterKindSchema = external_exports.enum([
   "elephant",
   "monkey",
@@ -29874,12 +29874,9 @@ var AnimationClipDefinitionSchema = external_exports.object({
   supportedKinds: external_exports.array(CharacterKindSchema).default([])
 });
 function categoryForKind(kind) {
-  if (kind === "human")
-    return "human";
-  if (kind === "robot")
-    return "robot";
-  if (kind === "fantasy")
-    return "fantasy";
+  if (kind === "human") return "human";
+  if (kind === "robot") return "robot";
+  if (kind === "fantasy") return "fantasy";
   return "animal";
 }
 function resolveInstanceAppearance(instance, library) {
@@ -29891,7 +29888,7 @@ function resolveInstanceAppearance(instance, library) {
   });
 }
 
-// packages/shared-types/dist/film.js
+// packages/shared-types/src/film.ts
 var TransitionSchema = external_exports.enum(["cut", "fade", "dissolve", "wipe"]);
 var FilmGenreSchema = external_exports.enum([
   "comedy",
@@ -29955,11 +29952,13 @@ var FilmShotSchema = external_exports.object({
   endFov: external_exports.number().positive().optional(),
   easing: EasingSchema.default("easeInOut"),
   transitionOut: TransitionEffectSchema.optional(),
-  animationRefs: external_exports.array(external_exports.object({
-    characterId: external_exports.string().min(1),
-    action: ActionSchema.optional(),
-    expression: ExpressionSchema.optional()
-  })).default([])
+  animationRefs: external_exports.array(
+    external_exports.object({
+      characterId: external_exports.string().min(1),
+      action: ActionSchema.optional(),
+      expression: ExpressionSchema.optional()
+    })
+  ).default([])
 });
 var FilmAspectRatioSchema = external_exports.enum(["16:9", "4:3", "1:1", "9:16"]);
 var FilmSettingsSchema = external_exports.object({
@@ -29993,7 +29992,7 @@ var ContinuityReportSchema = external_exports.object({
   checkedAt: external_exports.string()
 });
 
-// packages/shared-types/dist/scene.js
+// packages/shared-types/src/scene.ts
 var EnvironmentKindSchema = external_exports.enum([
   "jungle",
   "river",
@@ -30044,7 +30043,7 @@ var SceneConfigSchema = external_exports.object({
   subtitleIds: external_exports.array(external_exports.string()).default([])
 });
 
-// packages/shared-types/dist/style.js
+// packages/shared-types/src/style.ts
 var StylePresetIdSchema = external_exports.enum([
   "classicCartoon",
   "film3d",
@@ -30073,7 +30072,7 @@ var StyleConfigSchema = external_exports.object({
   notes: external_exports.string().optional()
 });
 
-// packages/shared-types/dist/storyboard.js
+// packages/shared-types/src/storyboard.ts
 var StoryboardCharacterSchema = external_exports.object({
   id: external_exports.string().min(1),
   kind: CharacterKindSchema,
@@ -30127,7 +30126,7 @@ var StoryboardDocumentSchema = external_exports.object({
   updatedAt: external_exports.string()
 });
 
-// packages/shared-types/dist/timeline.js
+// packages/shared-types/src/timeline.ts
 var KeyframePropertySchema = external_exports.enum([
   "position",
   "rotation",
@@ -30167,7 +30166,7 @@ var TimelineSchema = external_exports.object({
   tracks: external_exports.array(AnimationTrackSchema).default([])
 });
 
-// packages/shared-types/dist/dialogue.js
+// packages/shared-types/src/dialogue.ts
 var VisemeIdSchema = external_exports.enum([
   "rest",
   "AI",
@@ -30294,7 +30293,7 @@ var MixSettingsSchema = external_exports.object({
   musicFadeOut: external_exports.number().nonnegative().default(0.5)
 });
 
-// packages/shared-types/dist/audio.js
+// packages/shared-types/src/audio.ts
 var AudioKindSchema = external_exports.enum(["music", "sfx", "voice", "ambiance"]);
 var ProceduralSfxTypeSchema = external_exports.enum([
   "beep",
@@ -30362,7 +30361,7 @@ var AudioProjectSchema = external_exports.object({
   mix: MixSettingsSchema.default({})
 });
 
-// packages/shared-types/dist/animation-intelligence.js
+// packages/shared-types/src/animation-intelligence.ts
 var AnimationLayerKindSchema = external_exports.enum([
   "base",
   "facial",
@@ -30438,7 +30437,7 @@ var AnimationIntelligenceStateSchema = external_exports.object({
   actingCues: external_exports.array(ActingCueSchema).default([])
 });
 
-// packages/shared-types/dist/project.js
+// packages/shared-types/src/project.ts
 var ProjectMetadataSchema = external_exports.object({
   id: external_exports.string().min(1),
   name: external_exports.string().min(1),
@@ -30469,7 +30468,7 @@ var ProjectArchiveSchema = external_exports.object({
   project: ProjectDocumentSchema
 });
 
-// packages/shared-types/dist/render.js
+// packages/shared-types/src/render.ts
 var RenderPresetIdSchema = external_exports.enum(["preview", "standard", "fullHd", "ultraHd", "high"]);
 var AspectRatioSchema = external_exports.enum(["16:9", "9:16", "1:1", "custom"]);
 var ExportFormatSchema = external_exports.enum(["mp4", "webm", "pngSequence", "projectArchive"]);
@@ -30501,7 +30500,7 @@ var RenderProgressSchema = external_exports.object({
   error: external_exports.string().optional()
 });
 
-// packages/shared-types/dist/render-production.js
+// packages/shared-types/src/render-production.ts
 var ProductionProfileIdSchema = external_exports.enum(["preview", "standard", "high", "ultra"]);
 var RenderJobPrioritySchema = external_exports.enum(["low", "normal", "high", "urgent"]);
 var ErrorClassSchema = external_exports.enum([
@@ -30573,7 +30572,7 @@ var RenderWorkerSchema = external_exports.object({
   registeredAt: external_exports.string()
 });
 
-// packages/shared-types/dist/agent.js
+// packages/shared-types/src/agent.ts
 var AgentClientIdSchema = external_exports.enum(["cursor", "claude", "chatgpt", "gemini"]);
 var AgentTransportSchema = external_exports.enum(["stdio", "streamable-http", "manual", "unsupported"]);
 var AgentWorkflowIdSchema = external_exports.enum([

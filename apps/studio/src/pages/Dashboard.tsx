@@ -10,6 +10,13 @@ export function Dashboard() {
     <div className="mx-auto flex min-h-full max-w-5xl flex-col justify-center gap-10 px-6 py-16">
       <div className="space-y-4">
         <p className="text-sm uppercase tracking-[0.2em] text-[var(--accent)]">Creative studio</p>
+        <button
+          className="text-sm text-[var(--muted)] underline-offset-2 hover:underline"
+          type="button"
+          onClick={() => setView('showcase')}
+        >
+          ← Back to product showcase
+        </button>
         <h1 className="brand max-w-3xl text-5xl font-extrabold leading-tight md:text-6xl">
           3D Cartoon Animator Pro
         </h1>
