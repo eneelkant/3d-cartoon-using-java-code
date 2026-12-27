@@ -1,6 +1,22 @@
 # Changelog
 
+## 0.2.0 — 2026-12-28
+
+### Added
+
+- `@cartoon/platform` — auth modes, roles/ACL, local+S3 storage adapters, usage metering, health/ready helpers, file-backed project store
+- API persistence under `$CARTOON_WORKSPACE/data`, auth routes, usage/storage endpoints, `/ready`
+- MCP HTTP `/ready` probe (data dir + ffmpeg + auth config)
+- Docker Compose full stack under `deploy/` (API, MCP, Studio)
+- Docs: `P007-PRODUCTION-RELEASE.md`, `SECURITY.md`, `OPS.md`, `RELEASE.md`
+
+### Notes
+
+- GitHub Pages remains Studio SPA only — not the full stack
+- `oauth_stub` and S3-without-credentials are local/demo paths, not production IdP/cloud claims
+
 ## 0.1.0 — 2026-12-27
+
 
 ### Added
 

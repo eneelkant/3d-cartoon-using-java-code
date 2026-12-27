@@ -47,6 +47,9 @@ importers:
       '@cartoon/agent-orchestrator':
         specifier: workspace:*
         version: link:../../packages/agent-orchestrator
+      '@cartoon/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@cartoon/project-core':
         specifier: workspace:*
         version: link:../../packages/project-core
@@ -267,6 +270,9 @@ importers:
       '@cartoon/character-engine':
         specifier: workspace:*
         version: link:../character-engine
+      '@cartoon/platform':
+        specifier: workspace:*
+        version: link:../platform
       '@cartoon/project-core':
         specifier: workspace:*
         version: link:../project-core
@@ -307,6 +313,28 @@ importers:
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
+      '@types/node':
+        specifier: ^22.13.10
+        version: 22.20.8
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
+  packages/platform:
+    dependencies:
+      '@cartoon/project-core':
+        specifier: workspace:*
+        version: link:../project-core
+      '@cartoon/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+    devDependencies:
       '@types/node':
         specifier: ^22.13.10
         version: 22.20.8

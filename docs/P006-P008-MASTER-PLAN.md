@@ -39,6 +39,8 @@ Capability manifest, workflow templates + persistent workflow runs, Agent Integr
 
 Auth/roles, project isolation, storage adapters, usage metering foundations, Docker Compose full-stack, security/ops docs, release process — without claiming Pages alone is full-stack.
 
+Implementation: `@cartoon/platform`, API persistence + auth routes, `deploy/docker-compose.yml`, MCP `/ready`, docs in `P007-PRODUCTION-RELEASE.md` / `SECURITY.md` / `OPS.md` / `RELEASE.md`. Version train `0.2.0`.
+
 ### P008 — Animation Intelligence
 
 Facial/IK/retarget/procedural acting layers on character-engine + timeline; MCP animation tools; Animation Intelligence UI; backward-compatible clips.

@@ -1,6 +1,6 @@
 {
   "name": "@cartoon/api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@cartoon/agent-orchestrator": "workspace:*",
+    "@cartoon/platform": "workspace:*",
     "@cartoon/project-core": "workspace:*",
     "@cartoon/shared-types": "workspace:*",
     "@cartoon/storyboard-engine": "workspace:*",

@@ -8,6 +8,7 @@ export default defineConfig({
     alias: {
       '@cartoon/shared-types': pkg('shared-types'),
       '@cartoon/project-core': pkg('project-core'),
+      '@cartoon/platform': pkg('platform'),
       '@cartoon/timeline-engine': pkg('timeline-engine'),
       '@cartoon/storyboard-engine': pkg('storyboard-engine'),
       '@cartoon/agent-orchestrator': pkg('agent-orchestrator'),

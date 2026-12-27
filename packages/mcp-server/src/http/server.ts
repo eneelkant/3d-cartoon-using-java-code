@@ -109,6 +109,7 @@ export async function startMcpHttp(options: HttpServerOptions = {}): Promise<{
     const bins = await checkSystemHealth();
     res.json({
       status: 'ok',
+      ok: true,
       version: PACKAGE_VERSION,
       protocol: 'streamable-http',
       sdk: '@modelcontextprotocol/sdk@1.32.3',
@@ -116,6 +117,30 @@ export async function startMcpHttp(options: HttpServerOptions = {}): Promise<{
       ...bins,
       metrics: metricsSnapshot(),
       queueSize: await jobStore.countActive(),
+    });
+  });
+
+  app.get('/ready', async (_req, res) => {
+    const { buildReady } = await import('@cartoon/platform');
+    const bins = await checkSystemHealth();
+    const report = await buildReady('3d-cartoon-animator-pro-mcp', PACKAGE_VERSION);
+    const ready = report.ready && bins.ffmpeg;
+    res.status(ready ? 200 : 503).json({
+      ...report,
+      ready,
+      ok: ready,
+      checks: {
+        ...report.checks,
+        ffmpeg: { ok: bins.ffmpeg, detail: bins.ffmpeg ? 'available' : 'missing' },
+        auth: {
+          ok: Boolean(process.env.CARTOON_MCP_API_TOKEN || process.env.CARTOON_MCP_JWT_ISSUER),
+          detail: process.env.CARTOON_MCP_API_TOKEN
+            ? 'api_token'
+            : process.env.CARTOON_MCP_JWT_ISSUER
+              ? 'jwt'
+              : 'unconfigured',
+        },
+      },
     });
   });
 
