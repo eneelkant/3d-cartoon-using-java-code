@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CartoonScene } from '@cartoon/animation-engine';
-import { createCharacter, type CharacterRig } from '@cartoon/character-engine';
+import {
+  createCharacter,
+  evaluateCharacterAnimation,
+  type CharacterRig,
+} from '@cartoon/character-engine';
 import { buildEnvironment, buildProp, type BreakableBridge } from '@cartoon/scene-engine';
 import type { ProjectDocument, SceneConfig } from '@cartoon/shared-types';
 import { useStudioStore } from '../store';
@@ -112,7 +116,16 @@ export function Viewport() {
       ? absoluteSceneTime(proj, selectedSceneId, playhead)
       : absoluteSceneTime(proj, scene.id, playhead);
 
-    for (const character of rt.characters) character.update(localTime);
+    for (const rig of rt.characters) {
+      const instance = scene.characters.find((c) => c.id === rig.id);
+      if (instance) {
+        evaluateCharacterAnimation(rig, instance, localTime, {
+          intelligence: proj.animationIntelligence,
+        });
+      } else {
+        rig.update(localTime);
+      }
+    }
     for (const bridge of rt.bridges) bridge.update(localTime);
     rt.cartoon.update(localTime);
     rt.cartoon.render();

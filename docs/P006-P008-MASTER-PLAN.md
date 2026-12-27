@@ -45,6 +45,8 @@ Implementation: `@cartoon/platform`, API persistence + auth routes, `deploy/dock
 
 Facial/IK/retarget/procedural acting layers on character-engine + timeline; MCP animation tools; Animation Intelligence UI; backward-compatible clips.
 
+Implementation: `shared-types` animation intelligence schemas, `character-engine` evaluate/IK/retarget/acting, timeline character-track eval, 6 `cartoon_animation_*` MCP tools (TOOL_COUNT 127), Studio Animation Intelligence page, docs `ANIMATION-INTELLIGENCE.md`.
+
 ## Final gates
 
 After P008: Jungle Adventure E2E acceptance report, release candidate, changelog/semver, only then stable GitHub release if security gates pass.

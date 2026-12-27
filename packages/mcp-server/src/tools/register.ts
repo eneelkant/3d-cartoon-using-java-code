@@ -1551,6 +1551,116 @@ export function registerTools(server: McpServer): void {
     async (args) =>
       runTool('cartoon_agent_project_context', () => h.cartoonAgentProjectContext(args)),
   );
+
+  // —— P008 Animation Intelligence ——
+  server.registerTool(
+    'cartoon_animation_list_layers',
+    {
+      description: 'List animation intelligence layers, IK targets, acting cues, retarget maps',
+      inputSchema: {
+        projectId: z.string().min(1),
+        characterId: z.string().min(1).optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_list_layers', () => h.cartoonAnimationListLayers(args)),
+  );
+  server.registerTool(
+    'cartoon_animation_upsert_layer',
+    {
+      description: 'Create or update an animation intelligence layer on a project character',
+      inputSchema: {
+        projectId: z.string().min(1),
+        layer: z.object({
+          id: z.string().min(1).optional(),
+          name: z.string().min(1),
+          kind: z.enum(['base', 'facial', 'ik', 'retarget', 'acting', 'track']),
+          characterId: z.string().min(1),
+          enabled: z.boolean().optional(),
+          weight: z.number().min(0).max(1).optional(),
+          start: z.number().nonnegative().optional(),
+          duration: z.number().positive().optional(),
+          clipId: z.string().optional(),
+          expression: z.string().optional(),
+          action: z.string().optional(),
+        }),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_upsert_layer', () => h.cartoonAnimationUpsertLayer(args)),
+  );
+  server.registerTool(
+    'cartoon_animation_set_ik_target',
+    {
+      description: 'Set a procedural IK target for a character limb chain',
+      inputSchema: {
+        projectId: z.string().min(1),
+        target: z.object({
+          id: z.string().min(1).optional(),
+          characterId: z.string().min(1),
+          chain: z.enum(['leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'head', 'tail']),
+          target: z.object({ x: z.number(), y: z.number(), z: z.number() }),
+          enabled: z.boolean().optional(),
+          blend: z.number().min(0).max(1).optional(),
+          start: z.number().nonnegative().optional(),
+          duration: z.number().positive().optional(),
+        }),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_set_ik_target', () => h.cartoonAnimationSetIkTarget(args)),
+  );
+  server.registerTool(
+    'cartoon_animation_retarget_clip',
+    {
+      description: 'Create a procedural retarget map between character kinds',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sourceKind: z.string().min(1),
+        targetKind: z.string().min(1),
+        name: z.string().optional(),
+        actionMap: z.record(z.string()).optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_retarget_clip', () => h.cartoonAnimationRetargetClip(args)),
+  );
+  server.registerTool(
+    'cartoon_animation_add_acting_cue',
+    {
+      description: 'Add a timed procedural acting cue (emphasis/gesture/reaction)',
+      inputSchema: {
+        projectId: z.string().min(1),
+        cue: z.object({
+          id: z.string().min(1).optional(),
+          characterId: z.string().min(1),
+          kind: z.enum(['emphasis', 'glance', 'gesture', 'reaction', 'hold']),
+          time: z.number().nonnegative(),
+          duration: z.number().positive().optional(),
+          intensity: z.number().min(0).max(1).optional(),
+          expression: z.string().optional(),
+          notes: z.string().optional(),
+        }),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_add_acting_cue', () => h.cartoonAnimationAddActingCue(args)),
+  );
+  server.registerTool(
+    'cartoon_animation_preview',
+    {
+      description:
+        'Preview composed animation intelligence state as JSON (no GPU). Use render tools for frames.',
+      inputSchema: {
+        projectId: z.string().min(1),
+        characterId: z.string().min(1),
+        time: z.number().nonnegative().optional(),
+        sceneId: z.string().optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_animation_preview', () => h.cartoonAnimationPreview(args)),
+  );
 }
 
-export const TOOL_COUNT = 121;
+export const TOOL_COUNT = 127;

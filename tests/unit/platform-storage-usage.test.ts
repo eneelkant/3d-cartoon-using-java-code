@@ -47,6 +47,7 @@ describe('platform storage + usage + ready', () => {
     const summary = await usage.summarize({ userId: 'u1' });
     expect(summary.totals.api_request).toBe(1);
     expect(summary.totals.project_create).toBe(1);
+    await usage.close();
   });
 
   it('ready probe passes when data dir is writable', async () => {

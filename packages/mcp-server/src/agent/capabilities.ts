@@ -7,7 +7,7 @@ import { CLIENT_INTEGRATIONS } from './integrations.js';
 import { getWorkspaceRoot } from '../workspace.js';
 
 /** Avoid importing tools/register (circular with handlers). Keep in sync with TOOL_COUNT / PROMPT_COUNT. */
-export const AGENT_MANIFEST_TOOL_COUNT = 121;
+export const AGENT_MANIFEST_TOOL_COUNT = 127;
 export const AGENT_MANIFEST_PROMPT_COUNT = 28;
 
 export const CAPABILITY_RESOURCE_URIS = [

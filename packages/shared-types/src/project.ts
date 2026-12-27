@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AnimationIntelligenceStateSchema } from './animation-intelligence.js';
 import { AudioProjectSchema } from './audio.js';
 import { CharacterProfileSchema } from './character.js';
 import { FilmSettingsSchema } from './film.js';
@@ -30,6 +31,8 @@ export const ProjectDocumentSchema = z.object({
   characterProfiles: z.array(CharacterProfileSchema).default([]),
   timeline: TimelineSchema.default({}),
   audio: AudioProjectSchema.default({}),
+  /** P008 optional animation intelligence layers (backward compatible). */
+  animationIntelligence: AnimationIntelligenceStateSchema.default({}),
   selectedSceneId: z.string().optional(),
   selectedShotId: z.string().optional(),
 });
