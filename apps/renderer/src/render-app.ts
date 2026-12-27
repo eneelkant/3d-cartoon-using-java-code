@@ -1,4 +1,5 @@
 import { CartoonScene } from '@cartoon/animation-engine';
+import { dialoguePlaybackAt } from '@cartoon/audio-engine/browser';
 import { createCharacter } from '@cartoon/character-engine';
 import { buildEnvironment, buildProp } from '@cartoon/scene-engine';
 import type { ProjectDocument, SceneConfig } from '@cartoon/shared-types';
@@ -79,14 +80,41 @@ function main(): void {
     currentSceneId = scene.id;
   };
 
+  const subtitleEl = document.createElement('div');
+  subtitleEl.id = 'subtitle-burn';
+  subtitleEl.style.cssText =
+    'position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#fff;font:600 22px/1.3 Syne,sans-serif;text-shadow:0 2px 4px #000;pointer-events:none;z-index:6;padding:0 12%;';
+  if (parent) parent.appendChild(subtitleEl);
+
   window.__CARTOON_SET_TIME__ = (time: number) => {
     const { scene, local } = sceneAtTime(project, time);
     if (scene.id !== currentSceneId || !cartoon) mountScene(scene);
     for (const character of characters) character.update(local);
+
+    const faceStates = dialoguePlaybackAt(project.audio?.dialogue ?? [], time);
+    for (const character of characters) {
+      const state = faceStates.find(
+        (s) =>
+          s.characterId === character.id ||
+          (character.libraryCharacterId != null &&
+            s.characterId === character.libraryCharacterId),
+      );
+      if (state) {
+        character.setExpression(state.expression);
+        character.setViseme(state.visemeId, state.intensity);
+      } else {
+        character.clearViseme();
+      }
+    }
+
     for (const bridge of bridges) bridge.update(local);
     cartoon!.update(local);
     cartoon!.render();
     overlay.style.opacity = String(transitionOverlayOpacity(project, time));
+    const sub =
+      faceStates[0]?.subtitle ??
+      project.audio?.subtitles?.find((c) => time >= c.start && time <= c.end)?.text;
+    subtitleEl.textContent = sub ?? '';
   };
 
   const first = project.scenes[0];

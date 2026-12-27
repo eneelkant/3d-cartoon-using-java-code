@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { CharacterStudio } from './pages/CharacterStudio';
 import { Dashboard } from './pages/Dashboard';
+import { DialogueStudio } from './pages/DialogueStudio';
 import { FilmDirector } from './pages/FilmDirector';
 import { NewProject } from './pages/NewProject';
 import { StudioWorkspace } from './pages/StudioWorkspace';
@@ -21,6 +22,7 @@ export function App() {
       {view === 'studio' && <StudioWorkspace />}
       {view === 'characters' && <CharacterStudio />}
       {view === 'director' && <FilmDirector />}
+      {view === 'dialogue' && <DialogueStudio />}
     </div>
   );
 }

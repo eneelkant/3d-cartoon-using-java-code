@@ -47,6 +47,13 @@ export function Dashboard() {
         >
           Film Director
         </button>
+        <button
+          className="rounded-lg border border-[var(--border)] px-5 py-3 font-semibold"
+          onClick={() => setView('dialogue')}
+          type="button"
+        >
+          Dialogue Studio
+        </button>
       </div>
       <p className="text-sm text-[var(--muted)]">{status}</p>
       <div>

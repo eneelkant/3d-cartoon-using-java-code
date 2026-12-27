@@ -1,5 +1,17 @@
 import { runProductionPipeline, runQualityChecks } from '@cartoon/agent-orchestrator';
-import { createId } from '@cartoon/project-core';
+import {
+  DEFAULT_VOICE_PROFILES,
+  EspeakTtsProvider,
+  audioRelativePath,
+  dialogueToSubtitles,
+  estimateSpeechDuration,
+  exportSrt,
+  exportVtt,
+  generateApproximateLipSync,
+  mixProjectAudioToWav,
+  validateAudioUpload,
+} from '@cartoon/audio-engine/node';
+import { createId, nowIso } from '@cartoon/project-core';
 import {
   CHARACTER_PRESETS,
   createCharacter,
@@ -23,7 +35,10 @@ import {
   StylePresetIdSchema,
   TransitionSchema,
   type CharacterAppearance,
+  type DialogueClip,
+  type DialogueEmotion,
   type ProjectDocument,
+  type VoiceProfile,
 } from '@cartoon/shared-types';
 import { DeterministicFilmDirector, validateFilmContinuity } from '@cartoon/storyboard-engine';
 import { syncTimelineDuration, totalFilmDuration } from '@cartoon/timeline-engine';
@@ -33,6 +48,7 @@ import { characterLibraryStore } from '../store/character-library-store.js';
 import { projectRepo } from '../store/project-repo.js';
 import { ensureDir, resolveWorkspacePath } from '../workspace.js';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 
 export async function cartoonCreateProject(args: {
   name: string;
@@ -592,7 +608,21 @@ export async function cartoonAddAudioTrack(args: {
   kind: 'music' | 'sfx' | 'voice' | 'ambiance';
   start?: number;
   duration: number;
-  proceduralType?: 'beep' | 'whoosh' | 'splash' | 'laugh' | 'thud' | 'birds' | 'water';
+  proceduralType?:
+    | 'beep'
+    | 'whoosh'
+    | 'splash'
+    | 'laugh'
+    | 'thud'
+    | 'birds'
+    | 'water'
+    | 'wind'
+    | 'rain'
+    | 'footsteps'
+    | 'applause'
+    | 'impact'
+    | 'door'
+    | 'bounce';
   sceneId?: string;
 }) {
   const project = await projectRepo.require(args.projectId);
@@ -608,6 +638,8 @@ export async function cartoonAddAudioTrack(args: {
     volume: 1,
     fadeIn: 0,
     fadeOut: 0,
+    loop: false,
+    muted: false,
     sceneId: args.sceneId,
   };
   project.audio.clips.push(clip);
@@ -646,6 +678,7 @@ export async function cartoonAddSubtitles(args: {
     start: args.start,
     end: args.end,
     sceneId: args.sceneId,
+    language: 'en',
   };
   project.audio.subtitles.push(cue);
   await projectRepo.save(project);
@@ -1299,4 +1332,475 @@ export async function cartoonFilmRender(args: {
     idempotencyKey: args.idempotencyKey,
   });
   return { job };
+}
+
+// —— P004 Audio / Dialogue / Lip-sync ——
+
+function ensureAudioDefaults(project: ProjectDocument): void {
+  if (!project.audio.voiceProfiles?.length) {
+    project.audio.voiceProfiles = structuredClone(DEFAULT_VOICE_PROFILES);
+  }
+  project.audio.assets ??= [];
+  project.audio.dialogue ??= [];
+  project.audio.tracks ??= [];
+  project.audio.mix ??= {
+    masterVolume: project.audio.masterVolume ?? 1,
+    dialogueDuckDb: -9,
+    duckingEnabled: true,
+    musicFadeIn: 0.5,
+    musicFadeOut: 0.5,
+  };
+}
+
+export async function cartoonAudioAssetImport(args: {
+  projectId: string;
+  filename: string;
+  mimeType: string;
+  base64Data: string;
+  kind?: 'dialogue' | 'music' | 'sfx' | 'ambiance' | 'narration' | 'other';
+  name?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const raw = Buffer.from(args.base64Data, 'base64');
+  const { extension, mimeType } = validateAudioUpload({
+    filename: args.filename,
+    mimeType: args.mimeType,
+    byteSize: raw.byteLength,
+  });
+  const id = createId('aud');
+  const relativePath = audioRelativePath(id, extension);
+  const abs = resolveWorkspacePath(relativePath);
+  await ensureDir(path.dirname(abs));
+  await fs.writeFile(abs, raw);
+  const asset = {
+    id,
+    name: args.name ?? args.filename,
+    kind: args.kind ?? 'other',
+    mimeType,
+    extension,
+    relativePath,
+    byteSize: raw.byteLength,
+    duration: 0,
+    source: 'upload' as const,
+    createdAt: nowIso(),
+  };
+  project.audio.assets.push(asset);
+  await projectRepo.save(project);
+  return { asset };
+}
+
+export async function cartoonAudioAssetList(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  return { assets: project.audio.assets };
+}
+
+export async function cartoonAudioAssetGet(args: { projectId: string; assetId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  const asset = project.audio.assets?.find((a) => a.id === args.assetId);
+  if (!asset) throw new Error('Audio asset not found');
+  return { asset };
+}
+
+export async function cartoonAudioAssetDelete(args: { projectId: string; assetId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const asset = project.audio.assets.find((a) => a.id === args.assetId);
+  if (!asset) throw new Error('Audio asset not found');
+  project.audio.assets = project.audio.assets.filter((a) => a.id !== args.assetId);
+  try {
+    await fs.unlink(resolveWorkspacePath(asset.relativePath));
+  } catch {
+    /* missing file ok */
+  }
+  await projectRepo.save(project);
+  return { deleted: true, assetId: args.assetId };
+}
+
+export async function cartoonVoiceProfileCreate(args: {
+  projectId: string;
+  name: string;
+  description?: string;
+  characterId?: string;
+  language?: string;
+  provider?: 'espeak' | 'browser' | 'external' | 'recording';
+  voiceId?: string;
+  pitch?: number;
+  speed?: number;
+  volume?: number;
+  style?: string;
+  emotion?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const profile: VoiceProfile = {
+    id: createId('voice'),
+    name: args.name,
+    description: args.description ?? '',
+    characterId: args.characterId,
+    language: args.language ?? 'en',
+    provider: args.provider ?? 'espeak',
+    voiceId: args.voiceId ?? 'en',
+    pitch: args.pitch ?? 1,
+    speed: args.speed ?? 1,
+    volume: args.volume ?? 1,
+    style: args.style ?? 'cartoon',
+    emotion: (args.emotion as VoiceProfile['emotion']) ?? 'neutral',
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  };
+  project.audio.voiceProfiles.push(profile);
+  await projectRepo.save(project);
+  return { profile };
+}
+
+export async function cartoonVoiceProfileList(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  return { voiceProfiles: project.audio.voiceProfiles };
+}
+
+export async function cartoonVoiceProfileUpdate(args: {
+  projectId: string;
+  voiceProfileId: string;
+  name?: string;
+  description?: string;
+  characterId?: string;
+  pitch?: number;
+  speed?: number;
+  volume?: number;
+  voiceId?: string;
+  emotion?: string;
+  style?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const profile = project.audio.voiceProfiles.find((v) => v.id === args.voiceProfileId);
+  if (!profile) throw new Error('Voice profile not found');
+  if (args.name !== undefined) profile.name = args.name;
+  if (args.description !== undefined) profile.description = args.description;
+  if (args.characterId !== undefined) profile.characterId = args.characterId;
+  if (args.pitch !== undefined) profile.pitch = args.pitch;
+  if (args.speed !== undefined) profile.speed = args.speed;
+  if (args.volume !== undefined) profile.volume = args.volume;
+  if (args.voiceId !== undefined) profile.voiceId = args.voiceId;
+  if (args.style !== undefined) profile.style = args.style;
+  if (args.emotion !== undefined) profile.emotion = args.emotion as VoiceProfile['emotion'];
+  profile.updatedAt = nowIso();
+  await projectRepo.save(project);
+  return { profile };
+}
+
+export async function cartoonDialogueCreate(args: {
+  projectId: string;
+  characterId: string;
+  text: string;
+  voiceProfileId?: string;
+  start?: number;
+  duration?: number;
+  emotion?: DialogueEmotion;
+  sceneId?: string;
+  shotId?: string;
+  language?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const voice =
+    project.audio.voiceProfiles.find((v) => v.id === args.voiceProfileId) ??
+    project.audio.voiceProfiles.find((v) => v.characterId === args.characterId);
+  const duration = args.duration ?? estimateSpeechDuration(args.text, voice?.speed ?? 1);
+  const clip: DialogueClip = {
+    id: createId('dlg'),
+    characterId: args.characterId,
+    text: args.text,
+    voiceProfileId: voice?.id ?? args.voiceProfileId,
+    start: args.start ?? 0,
+    duration,
+    playbackRate: 1,
+    volume: 1,
+    language: args.language ?? 'en',
+    emotion: args.emotion ?? 'neutral',
+    subtitleText: args.text,
+    sceneId: args.sceneId,
+    shotId: args.shotId,
+    speechSource: 'placeholder',
+    lipSync: generateApproximateLipSync(args.text, duration),
+  };
+  project.audio.dialogue.push(clip);
+  project.audio.subtitles = dialogueToSubtitles(project.audio.dialogue);
+  await projectRepo.save(project);
+  return { dialogue: clip };
+}
+
+export async function cartoonDialogueUpdate(args: {
+  projectId: string;
+  dialogueId: string;
+  text?: string;
+  start?: number;
+  duration?: number;
+  volume?: number;
+  playbackRate?: number;
+  subtitleText?: string;
+  sceneId?: string;
+  shotId?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const clip = project.audio.dialogue.find((d) => d.id === args.dialogueId);
+  if (!clip) throw new Error('Dialogue not found');
+  if (args.text !== undefined) clip.text = args.text;
+  if (args.start !== undefined) clip.start = args.start;
+  if (args.duration !== undefined) clip.duration = args.duration;
+  if (args.volume !== undefined) clip.volume = args.volume;
+  if (args.playbackRate !== undefined) clip.playbackRate = args.playbackRate;
+  if (args.subtitleText !== undefined) clip.subtitleText = args.subtitleText;
+  if (args.sceneId !== undefined) clip.sceneId = args.sceneId;
+  if (args.shotId !== undefined) clip.shotId = args.shotId;
+  if (args.text !== undefined || args.duration !== undefined) {
+    clip.lipSync = generateApproximateLipSync(clip.text, clip.duration);
+  }
+  project.audio.subtitles = dialogueToSubtitles(project.audio.dialogue);
+  await projectRepo.save(project);
+  return { dialogue: clip };
+}
+
+export async function cartoonDialogueDelete(args: { projectId: string; dialogueId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  project.audio.dialogue = project.audio.dialogue.filter((d) => d.id !== args.dialogueId);
+  project.audio.subtitles = dialogueToSubtitles(project.audio.dialogue);
+  await projectRepo.save(project);
+  return { deleted: true, dialogueId: args.dialogueId };
+}
+
+export async function cartoonDialogueGenerateSpeech(args: {
+  projectId: string;
+  dialogueId: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const clip = project.audio.dialogue.find((d) => d.id === args.dialogueId);
+  if (!clip) throw new Error('Dialogue not found');
+  const profile =
+    project.audio.voiceProfiles.find((v) => v.id === clip.voiceProfileId) ??
+    project.audio.voiceProfiles.find((v) => v.characterId === clip.characterId) ??
+    DEFAULT_VOICE_PROFILES[0]!;
+  const assetId = createId('aud');
+  const relativePath = audioRelativePath(assetId, '.wav');
+  const abs = resolveWorkspacePath(relativePath);
+  await ensureDir(path.dirname(abs));
+  const tts = new EspeakTtsProvider();
+  const result = await tts.synthesize(clip.text, profile, abs);
+  const asset = {
+    id: assetId,
+    name: `tts_${clip.id}`,
+    kind: 'dialogue' as const,
+    mimeType: 'audio/wav',
+    extension: '.wav',
+    relativePath,
+    byteSize: result.bytes,
+    duration: clip.duration,
+    sampleRate: 22050,
+    channels: 1,
+    source: 'tts' as const,
+    createdAt: nowIso(),
+  };
+  project.audio.assets.push(asset);
+  clip.audioAssetId = assetId;
+  clip.speechSource = 'tts';
+  clip.voiceProfileId = profile.id;
+  clip.lipSync = generateApproximateLipSync(clip.text, clip.duration);
+  await projectRepo.save(project);
+  return {
+    dialogue: clip,
+    asset,
+    provider: 'espeak',
+    note: 'Real WAV via espeak-ng. Lip-sync remains approximate text-duration unless provider phonemes available.',
+  };
+}
+
+export async function cartoonDialogueAssignVoice(args: {
+  projectId: string;
+  dialogueId: string;
+  voiceProfileId: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const clip = project.audio.dialogue.find((d) => d.id === args.dialogueId);
+  if (!clip) throw new Error('Dialogue not found');
+  const profile = project.audio.voiceProfiles.find((v) => v.id === args.voiceProfileId);
+  if (!profile) throw new Error('Voice profile not found');
+  clip.voiceProfileId = profile.id;
+  await projectRepo.save(project);
+  return { dialogue: clip, voiceProfile: profile };
+}
+
+export async function cartoonDialogueGenerateLipsync(args: {
+  projectId: string;
+  dialogueId: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const clip = project.audio.dialogue.find((d) => d.id === args.dialogueId);
+  if (!clip) throw new Error('Dialogue not found');
+  clip.lipSync = generateApproximateLipSync(clip.text, clip.duration);
+  await projectRepo.save(project);
+  return {
+    dialogue: clip,
+    lipSync: clip.lipSync,
+    accuracy: 'approximate',
+    note: 'Text-duration viseme estimate — not phoneme-aligned.',
+  };
+}
+
+export async function cartoonDialogueSetEmotion(args: {
+  projectId: string;
+  dialogueId: string;
+  emotion: DialogueEmotion;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const clip = project.audio.dialogue.find((d) => d.id === args.dialogueId);
+  if (!clip) throw new Error('Dialogue not found');
+  clip.emotion = args.emotion;
+  await projectRepo.save(project);
+  return { dialogue: clip };
+}
+
+export async function cartoonAudioTrackCreate(args: {
+  projectId: string;
+  name: string;
+  kind: 'dialogue' | 'narration' | 'sfx' | 'music' | 'ambiance' | 'character';
+  characterId?: string;
+  volume?: number;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const track = {
+    id: createId('atrack'),
+    name: args.name,
+    kind: args.kind,
+    clipIds: [] as string[],
+    dialogueIds: [] as string[],
+    volume: args.volume ?? 1,
+    muted: false,
+    solo: false,
+    characterId: args.characterId,
+    order: project.audio.tracks.length,
+  };
+  project.audio.tracks.push(track);
+  await projectRepo.save(project);
+  return { track };
+}
+
+export async function cartoonAudioTrackUpdate(args: {
+  projectId: string;
+  trackId: string;
+  volume?: number;
+  muted?: boolean;
+  solo?: boolean;
+  name?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const track = project.audio.tracks.find((t) => t.id === args.trackId);
+  if (!track) throw new Error('Audio track not found');
+  if (args.volume !== undefined) track.volume = args.volume;
+  if (args.muted !== undefined) track.muted = args.muted;
+  if (args.solo !== undefined) track.solo = args.solo;
+  if (args.name !== undefined) track.name = args.name;
+  await projectRepo.save(project);
+  return { track };
+}
+
+export async function cartoonAudioMixPreview(args: {
+  projectId: string;
+  duration?: number;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const duration = args.duration ?? Math.max(1, totalFilmDuration(project) || project.timeline.duration || 1);
+  const dialogueWavPaths: Record<string, string> = {};
+  for (const d of project.audio.dialogue) {
+    if (!d.audioAssetId) continue;
+    const asset = project.audio.assets.find((a) => a.id === d.audioAssetId);
+    if (asset) dialogueWavPaths[d.id] = resolveWorkspacePath(asset.relativePath);
+  }
+  const clips = project.audio.clips.map((c) => ({
+    ...c,
+    src: c.src?.startsWith('/') || (c.src && path.isAbsolute(c.src))
+      ? c.src
+      : c.src
+        ? resolveWorkspacePath(c.src)
+        : undefined,
+  }));
+  const wav = await mixProjectAudioToWav({
+    clips,
+    dialogue: project.audio.dialogue,
+    dialogueWavPaths,
+    duration,
+    mix: project.audio.mix,
+  });
+  const outRel = path.posix.join('render-output', 'mix-preview', `${project.metadata.id}.wav`);
+  const outAbs = resolveWorkspacePath(outRel);
+  await ensureDir(path.dirname(outAbs));
+  await fs.writeFile(outAbs, Buffer.from(wav));
+  return {
+    relativePath: outRel,
+    duration,
+    byteSize: wav.byteLength,
+    duckingEnabled: project.audio.mix?.duckingEnabled ?? true,
+  };
+}
+
+export async function cartoonSubtitleGenerate(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  project.audio.subtitles = dialogueToSubtitles(project.audio.dialogue);
+  await projectRepo.save(project);
+  return { subtitles: project.audio.subtitles };
+}
+
+export async function cartoonSubtitleExport(args: {
+  projectId: string;
+  format: 'srt' | 'vtt';
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  const cues = project.audio.subtitles.length
+    ? project.audio.subtitles
+    : dialogueToSubtitles(project.audio.dialogue);
+  const body = args.format === 'srt' ? exportSrt(cues) : exportVtt(cues);
+  const rel = path.posix.join(
+    'render-output',
+    'subtitles',
+    `${project.metadata.id}.${args.format}`,
+  );
+  const abs = resolveWorkspacePath(rel);
+  await ensureDir(path.dirname(abs));
+  await fs.writeFile(abs, body, 'utf8');
+  return { relativePath: rel, format: args.format, cueCount: cues.length, preview: body.slice(0, 400) };
+}
+
+export async function cartoonFilmAudioRender(args: {
+  projectId: string;
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  idempotencyKey?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  ensureAudioDefaults(project);
+  // Ensure lip-sync exists before render
+  for (const d of project.audio.dialogue) {
+    if (!d.lipSync?.events?.length) {
+      d.lipSync = generateApproximateLipSync(d.text, d.duration);
+    }
+  }
+  await projectRepo.save(project);
+  return cartoonFilmRender({
+    projectId: args.projectId,
+    preset: args.preset ?? 'preview',
+    format: 'mp4',
+    idempotencyKey: args.idempotencyKey,
+  });
 }

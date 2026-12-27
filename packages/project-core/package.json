@@ -16,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@cartoon/audio-engine": "workspace:*",
     "@cartoon/shared-types": "workspace:*"
   },
   "devDependencies": {

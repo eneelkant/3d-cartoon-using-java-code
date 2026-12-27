@@ -5,7 +5,12 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { generateProceduralPcm, pcmToWavBuffer } from '@cartoon/audio-engine';
+import {
+  DEFAULT_VOICE_PROFILES,
+  EspeakTtsProvider,
+  generateApproximateLipSync,
+  mixProjectAudioToWav,
+} from '@cartoon/audio-engine/node';
 import {
   assertSafePath,
   buildFfmpegArgs,
@@ -160,9 +165,69 @@ async function main(): Promise<void> {
 
     let audioPath: string | undefined;
     if (config.includeAudio) {
-      const pcm = generateProceduralPcm('birds', Math.max(1, renderDuration));
       audioPath = path.join(outDir, 'audio.wav');
-      await fs.writeFile(audioPath, Buffer.from(pcmToWavBuffer(pcm)));
+      const dialogueWavPaths: Record<string, string> = {};
+      const audioRoot = path.join(outDir, 'dialogue-wav');
+      await fs.mkdir(audioRoot, { recursive: true });
+      const tts = new EspeakTtsProvider();
+      const profiles = [
+        ...(project.audio?.voiceProfiles ?? []),
+        ...DEFAULT_VOICE_PROFILES,
+      ];
+
+      for (const clip of project.audio?.dialogue ?? []) {
+        if (!clip.lipSync?.events?.length) {
+          clip.lipSync = generateApproximateLipSync(clip.text, clip.duration);
+        }
+        const profile =
+          profiles.find((p) => p.id === clip.voiceProfileId) ??
+          profiles.find((p) => p.characterId === clip.characterId) ??
+          profiles[0]!;
+        const wavOut = path.join(audioRoot, `${clip.id}.wav`);
+        try {
+          await tts.synthesize(clip.text, profile, wavOut);
+          dialogueWavPaths[clip.id] = wavOut;
+          if (clip.audioAssetId) dialogueWavPaths[clip.audioAssetId] = wavOut;
+        } catch (err) {
+          console.warn(`TTS failed for ${clip.id}, using silence:`, err);
+        }
+      }
+
+      const clips = [...(project.audio?.clips ?? [])];
+      if (clips.length === 0 && (project.audio?.dialogue?.length ?? 0) === 0) {
+        clips.push({
+          id: 'ambience_default',
+          name: 'Jungle birds',
+          kind: 'ambiance',
+          procedural: { type: 'birds', duration: Math.max(1, renderDuration) },
+          start: 0,
+          duration: Math.max(1, renderDuration),
+          volume: 0.35,
+          fadeIn: 0.5,
+          fadeOut: 0.5,
+          loop: false,
+          muted: false,
+        });
+      }
+
+      // Resolve asset-relative WAV paths under workspace when present
+      for (const clip of clips) {
+        if (clip.src && !path.isAbsolute(clip.src)) {
+          clip.src = path.join(workspace, clip.src);
+        }
+      }
+
+      const wavBuf = await mixProjectAudioToWav({
+        clips,
+        dialogue: project.audio?.dialogue ?? [],
+        dialogueWavPaths,
+        duration: renderDuration,
+        mix: project.audio?.mix,
+      });
+      await fs.writeFile(audioPath, Buffer.from(wavBuf));
+
+      // Also write audio-only mix for inspection
+      await fs.writeFile(path.join(outDir, 'mix-only.wav'), Buffer.from(wavBuf));
     }
 
     const outputPath = path.join(outDir, `film.${format === 'webm' ? 'webm' : 'mp4'}`);

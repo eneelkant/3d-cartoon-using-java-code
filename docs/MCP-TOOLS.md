@@ -1,6 +1,8 @@
 # MCP Tools, Resources, Prompts
 
-## Tools (80)
+## Tools (100)
+
+P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `cartoon_dialogue_*`, `cartoon_audio_track_*`, `cartoon_audio_mix_preview`, `cartoon_subtitle_*`, and `cartoon_film_audio_render`.
 
 ### Project management
 

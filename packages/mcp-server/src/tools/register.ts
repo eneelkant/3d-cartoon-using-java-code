@@ -518,7 +518,22 @@ export function registerTools(server: McpServer): void {
         duration: z.number().positive(),
         start: z.number().optional(),
         proceduralType: z
-          .enum(['beep', 'whoosh', 'splash', 'laugh', 'thud', 'birds', 'water'])
+          .enum([
+            'beep',
+            'whoosh',
+            'splash',
+            'laugh',
+            'thud',
+            'birds',
+            'water',
+            'wind',
+            'rain',
+            'footsteps',
+            'applause',
+            'impact',
+            'door',
+            'bounce',
+          ])
           .optional(),
         sceneId: z.string().optional(),
       },
@@ -1048,6 +1063,280 @@ export function registerTools(server: McpServer): void {
     },
     async (args) => runTool('cartoon_film_render', () => h.cartoonFilmRender(args)),
   );
+
+  // —— P004 Audio / Dialogue ——
+
+  server.registerTool(
+    'cartoon_audio_asset_import',
+    {
+      description: 'Import a user-owned audio file into the workspace sandbox',
+      inputSchema: {
+        projectId: z.string().min(1),
+        filename: z.string().min(1),
+        mimeType: z.string().min(1),
+        base64Data: z.string().min(1),
+        kind: z.enum(['dialogue', 'music', 'sfx', 'ambiance', 'narration', 'other']).optional(),
+        name: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_audio_asset_import', () => h.cartoonAudioAssetImport(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_asset_list',
+    {
+      description: 'List audio assets for a project',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_audio_asset_list', () => h.cartoonAudioAssetList(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_asset_get',
+    {
+      description: 'Get one audio asset',
+      inputSchema: { projectId: z.string().min(1), assetId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_audio_asset_get', () => h.cartoonAudioAssetGet(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_asset_delete',
+    {
+      description: 'Delete an audio asset from the project and sandbox',
+      inputSchema: { projectId: z.string().min(1), assetId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_audio_asset_delete', () => h.cartoonAudioAssetDelete(args)),
+  );
+  server.registerTool(
+    'cartoon_voice_profile_create',
+    {
+      description: 'Create a reusable voice profile (no real-person impersonation)',
+      inputSchema: {
+        projectId: z.string().min(1),
+        name: z.string().min(1),
+        description: z.string().optional(),
+        characterId: z.string().optional(),
+        language: z.string().optional(),
+        provider: z.enum(['espeak', 'browser', 'external', 'recording']).optional(),
+        voiceId: z.string().optional(),
+        pitch: z.number().optional(),
+        speed: z.number().optional(),
+        volume: z.number().optional(),
+        style: z.string().optional(),
+        emotion: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_voice_profile_create', () => h.cartoonVoiceProfileCreate(args)),
+  );
+  server.registerTool(
+    'cartoon_voice_profile_list',
+    {
+      description: 'List voice profiles',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_voice_profile_list', () => h.cartoonVoiceProfileList(args)),
+  );
+  server.registerTool(
+    'cartoon_voice_profile_update',
+    {
+      description: 'Update a voice profile',
+      inputSchema: {
+        projectId: z.string().min(1),
+        voiceProfileId: z.string().min(1),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        characterId: z.string().optional(),
+        pitch: z.number().optional(),
+        speed: z.number().optional(),
+        volume: z.number().optional(),
+        voiceId: z.string().optional(),
+        emotion: z.string().optional(),
+        style: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_voice_profile_update', () => h.cartoonVoiceProfileUpdate(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_create',
+    {
+      description: 'Add a dialogue clip linked to a character / scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        characterId: z.string().min(1),
+        text: z.string().min(1),
+        voiceProfileId: z.string().optional(),
+        start: z.number().optional(),
+        duration: z.number().optional(),
+        emotion: z
+          .enum([
+            'happy',
+            'sad',
+            'angry',
+            'surprised',
+            'scared',
+            'curious',
+            'excited',
+            'calm',
+            'laughing',
+            'neutral',
+          ])
+          .optional(),
+        sceneId: z.string().optional(),
+        shotId: z.string().optional(),
+        language: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_dialogue_create', () => h.cartoonDialogueCreate(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_update',
+    {
+      description: 'Update dialogue clip timing/text',
+      inputSchema: {
+        projectId: z.string().min(1),
+        dialogueId: z.string().min(1),
+        text: z.string().optional(),
+        start: z.number().optional(),
+        duration: z.number().optional(),
+        volume: z.number().optional(),
+        playbackRate: z.number().optional(),
+        subtitleText: z.string().optional(),
+        sceneId: z.string().optional(),
+        shotId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_dialogue_update', () => h.cartoonDialogueUpdate(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_delete',
+    {
+      description: 'Delete a dialogue clip',
+      inputSchema: { projectId: z.string().min(1), dialogueId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_dialogue_delete', () => h.cartoonDialogueDelete(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_generate_speech',
+    {
+      description: 'Synthesize real WAV speech with espeak-ng for a dialogue clip',
+      inputSchema: { projectId: z.string().min(1), dialogueId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_dialogue_generate_speech', () => h.cartoonDialogueGenerateSpeech(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_assign_voice',
+    {
+      description: 'Assign a voice profile to dialogue',
+      inputSchema: {
+        projectId: z.string().min(1),
+        dialogueId: z.string().min(1),
+        voiceProfileId: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_dialogue_assign_voice', () => h.cartoonDialogueAssignVoice(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_generate_lipsync',
+    {
+      description: 'Generate approximate text-duration lip-sync visemes',
+      inputSchema: { projectId: z.string().min(1), dialogueId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_dialogue_generate_lipsync', () => h.cartoonDialogueGenerateLipsync(args)),
+  );
+  server.registerTool(
+    'cartoon_dialogue_set_emotion',
+    {
+      description: 'Set dialogue facial emotion overlay',
+      inputSchema: {
+        projectId: z.string().min(1),
+        dialogueId: z.string().min(1),
+        emotion: z.enum([
+          'happy',
+          'sad',
+          'angry',
+          'surprised',
+          'scared',
+          'curious',
+          'excited',
+          'calm',
+          'laughing',
+          'neutral',
+        ]),
+      },
+    },
+    async (args) => runTool('cartoon_dialogue_set_emotion', () => h.cartoonDialogueSetEmotion(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_track_create',
+    {
+      description: 'Create a named audio mixer track',
+      inputSchema: {
+        projectId: z.string().min(1),
+        name: z.string().min(1),
+        kind: z.enum(['dialogue', 'narration', 'sfx', 'music', 'ambiance', 'character']),
+        characterId: z.string().optional(),
+        volume: z.number().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_audio_track_create', () => h.cartoonAudioTrackCreate(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_track_update',
+    {
+      description: 'Update mixer track mute/solo/volume',
+      inputSchema: {
+        projectId: z.string().min(1),
+        trackId: z.string().min(1),
+        volume: z.number().optional(),
+        muted: z.boolean().optional(),
+        solo: z.boolean().optional(),
+        name: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_audio_track_update', () => h.cartoonAudioTrackUpdate(args)),
+  );
+  server.registerTool(
+    'cartoon_audio_mix_preview',
+    {
+      description: 'Offline mix preview WAV with dialogue ducking',
+      inputSchema: {
+        projectId: z.string().min(1),
+        duration: z.number().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_audio_mix_preview', () => h.cartoonAudioMixPreview(args)),
+  );
+  server.registerTool(
+    'cartoon_subtitle_generate',
+    {
+      description: 'Generate subtitle cues from dialogue',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_subtitle_generate', () => h.cartoonSubtitleGenerate(args)),
+  );
+  server.registerTool(
+    'cartoon_subtitle_export',
+    {
+      description: 'Export subtitles as SRT or VTT',
+      inputSchema: {
+        projectId: z.string().min(1),
+        format: z.enum(['srt', 'vtt']),
+      },
+    },
+    async (args) => runTool('cartoon_subtitle_export', () => h.cartoonSubtitleExport(args)),
+  );
+  server.registerTool(
+    'cartoon_film_audio_render',
+    {
+      description: 'Queue MP4 render with project audio mix and lip-sync visemes',
+      inputSchema: {
+        projectId: z.string().min(1),
+        preset: Preset.optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_audio_render', () => h.cartoonFilmAudioRender(args)),
+  );
 }
 
-export const TOOL_COUNT = 80;
+export const TOOL_COUNT = 100;

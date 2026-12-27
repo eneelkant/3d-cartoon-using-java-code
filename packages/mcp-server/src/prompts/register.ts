@@ -301,6 +301,49 @@ export function registerPrompts(server: McpServer): void {
         `Validate continuity for ${projectId}, confirm transitions via cartoon_film_preview, then cartoon_film_render with preview or standard preset. Poll cartoon_get_render_job until completed.`,
       ),
   );
+
+  server.registerPrompt(
+    'cartoon_write_character_dialogue',
+    {
+      description: 'Write and attach character dialogue with voices',
+      argsSchema: {
+        projectId: z.string(),
+        exchange: z.string().describe('Brief dialogue exchange description'),
+      },
+    },
+    async ({ projectId, exchange }) =>
+      userText(
+        [
+          `For project ${projectId}, create dialogue for: ${exchange}`,
+          'Use cartoon_voice_profile_list, cartoon_dialogue_create, cartoon_dialogue_assign_voice, cartoon_dialogue_generate_speech (espeak), cartoon_dialogue_generate_lipsync, cartoon_subtitle_generate.',
+          'Do not impersonate real people. Label lip-sync as approximate when using text-duration estimates.',
+        ].join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_assign_voices_and_lipsync',
+    {
+      description: 'Assign voices and generate lip-sync for existing dialogue',
+      argsSchema: { projectId: z.string() },
+    },
+    async ({ projectId }) =>
+      userText(
+        `For ${projectId}, list dialogue via cartoon://projects/${projectId}/dialogue, assign fitting cartoon voice profiles, generate espeak speech, then approximate lip-sync for each clip.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_mix_film_audio',
+    {
+      description: 'Mix dialogue, ambience, SFX and music for a film',
+      argsSchema: { projectId: z.string() },
+    },
+    async ({ projectId }) =>
+      userText(
+        `For ${projectId}: place procedural ambience/SFX with cartoon_add_audio_track, enable ducking via cartoon_configure_audio / mix settings, run cartoon_audio_mix_preview, export subtitles, then cartoon_film_audio_render.`,
+      ),
+  );
 }
 
-export const PROMPT_COUNT = 18;
+export const PROMPT_COUNT = 21;

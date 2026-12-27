@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@cartoon/animation-engine": "workspace:*",
+    "@cartoon/audio-engine": "workspace:*",
     "@cartoon/project-core": "workspace:*",
     "@cartoon/shared-types": "workspace:*",
     "@cartoon/timeline-engine": "workspace:*"

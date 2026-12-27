@@ -1,3 +1,4 @@
+import { DEFAULT_VOICE_PROFILES } from '@cartoon/audio-engine';
 import {
   ProjectArchiveSchema,
   ProjectDocumentSchema,
@@ -41,7 +42,16 @@ export class ProjectStore {
       scenes: [],
       characterProfiles: [],
       timeline: { fps: 24, duration: 0, tracks: [] },
-      audio: { clips: [], subtitles: [], masterVolume: 1 },
+      audio: {
+        clips: [],
+        subtitles: [],
+        masterVolume: 1,
+        assets: [],
+        voiceProfiles: structuredClone(DEFAULT_VOICE_PROFILES),
+        dialogue: [],
+        tracks: [],
+        mix: {},
+      },
     });
     this.storage.set(project.metadata.id, project);
     return project;

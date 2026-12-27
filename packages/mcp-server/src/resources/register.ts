@@ -269,6 +269,52 @@ export function registerResources(server: McpServer): void {
   );
 
   server.registerResource(
+    'project-audio',
+    new ResourceTemplate('cartoon://projects/{projectId}/audio', {
+      list: undefined,
+    }),
+    {
+      title: 'Project audio production',
+      description: 'Dialogue, voice profiles, clips, tracks, mix settings',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      return textContents(uri.href, project.audio);
+    },
+  );
+
+  server.registerResource(
+    'project-dialogue',
+    new ResourceTemplate('cartoon://projects/{projectId}/dialogue', {
+      list: undefined,
+    }),
+    {
+      title: 'Project dialogue',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      return textContents(uri.href, project.audio?.dialogue ?? []);
+    },
+  );
+
+  server.registerResource(
+    'project-voice-profiles',
+    new ResourceTemplate('cartoon://projects/{projectId}/voice-profiles', {
+      list: undefined,
+    }),
+    {
+      title: 'Voice profiles',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      return textContents(uri.href, project.audio?.voiceProfiles ?? []);
+    },
+  );
+
+  server.registerResource(
     'system-capabilities',
     'cartoon://system/capabilities',
     {
@@ -283,6 +329,11 @@ export function registerResources(server: McpServer): void {
         toolCount: TOOL_COUNT,
         transports: ['stdio', 'streamable-http'],
         workspace: getWorkspaceRoot(),
+        audio: {
+          ttsProvider: 'espeak-ng',
+          lipSync: 'approximate text-duration visemes',
+          formats: ['wav', 'mp3', 'ogg', 'm4a'],
+        },
       }),
   );
 
@@ -306,4 +357,4 @@ export function registerResources(server: McpServer): void {
 }
 
 export const RESOURCE_STATIC_COUNT = 5;
-export const RESOURCE_TEMPLATE_COUNT = 9;
+export const RESOURCE_TEMPLATE_COUNT = 12;

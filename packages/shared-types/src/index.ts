@@ -6,6 +6,7 @@ export * from './film.js';
 export * from './scene.js';
 export * from './storyboard.js';
 export * from './timeline.js';
+export * from './dialogue.js';
 export * from './audio.js';
 export * from './style.js';
 export * from './project.js';

@@ -38,6 +38,7 @@ export function TopNav() {
       <div className="flex flex-wrap gap-2">
         <NavButton onClick={() => setView('characters')}>Characters</NavButton>
         <NavButton onClick={() => setView('director')}>Film Director</NavButton>
+        <NavButton onClick={() => setView('dialogue')}>Dialogue Studio</NavButton>
         <NavButton onClick={saveProject}>Save</NavButton>
         <NavButton onClick={undo}>Undo</NavButton>
         <NavButton onClick={redo}>Redo</NavButton>
