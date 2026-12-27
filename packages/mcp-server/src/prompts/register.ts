@@ -161,6 +161,58 @@ export function registerPrompts(server: McpServer): void {
         ].join('\n'),
       ),
   );
+
+  server.registerPrompt(
+    'cartoon_create_character_from_description',
+    {
+      description: 'Create a library character from a natural-language description',
+      argsSchema: {
+        description: z.string().describe('Character description'),
+        name: z.string().optional(),
+      },
+    },
+    async ({ description, name }) =>
+      userText(
+        [
+          'Use cartoon_character_create with prompt set to the description.',
+          `Description: ${description}`,
+          name ? `Preferred name: ${name}` : '',
+          'Then cartoon_character_customize if needed and cartoon_character_preview.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_customize_character',
+    {
+      description: 'Customize an existing library character',
+      argsSchema: {
+        characterId: z.string(),
+        changes: z.string().describe('Desired appearance changes'),
+      },
+    },
+    async ({ characterId, changes }) =>
+      userText(
+        `Load cartoon_character_get for ${characterId}. Apply changes (${changes}) via cartoon_character_customize / set_proportions / set_expression.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_prepare_character_for_film',
+    {
+      description: 'Prepare a character for multi-scene film consistency',
+      argsSchema: {
+        characterId: z.string(),
+        projectId: z.string(),
+      },
+    },
+    async ({ characterId, projectId }) =>
+      userText(
+        `Ensure library character ${characterId} is referenced via libraryCharacterId when adding to scenes in project ${projectId}. Use cartoon_character_add_to_scene for each scene; avoid duplicating appearance copies.`,
+      ),
+  );
 }
 
-export const PROMPT_COUNT = 9;
+export const PROMPT_COUNT = 12;

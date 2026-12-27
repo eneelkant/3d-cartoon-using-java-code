@@ -37,6 +37,28 @@ export function createCharacter(instance: CharacterInstance): CharacterRig {
         snout: true,
       });
       break;
+    case 'bear':
+      rig = new GenericAnimalRig(instance.id, 'bear', appearance, {
+        earScale: 0.14,
+        snout: true,
+        bodyScale: { x: 1.25, y: 1.05, z: 1.15 },
+      });
+      break;
+    case 'giraffe':
+      rig = new GenericAnimalRig(instance.id, 'giraffe', appearance, {
+        earScale: 0.1,
+        snout: true,
+        neckLength: 1.2,
+        bodyScale: { x: 0.85, y: 1.1, z: 1.2 },
+      });
+      break;
+    case 'gorilla':
+      rig = new GenericAnimalRig(instance.id, 'gorilla', appearance, {
+        earScale: 0.1,
+        snout: true,
+        bodyScale: { x: 1.3, y: 1.1, z: 1.1 },
+      });
+      break;
     case 'dog':
       rig = new GenericAnimalRig(instance.id, 'dog', appearance, {
         earScale: 0.14,
@@ -72,6 +94,7 @@ export function createCharacter(instance: CharacterInstance): CharacterRig {
   }
 
   rig.setPose(instance.position, instance.rotation);
+  rig.applyAppearance(appearance);
   rig.setExpression(instance.expression);
   rig.setAction(instance.action, instance.actionStart, instance.actionDuration);
   return rig;

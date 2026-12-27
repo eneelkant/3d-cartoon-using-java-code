@@ -9,7 +9,8 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 ## Features
 
 - Natural-language → storyboard → multi-scene project
-- Procedural cartoon characters (elephant, monkey, lion, tiger, dog, cat, rabbit, bird, human, robot, fantasy)
+- Procedural cartoon characters + **Character Studio** (library identity, proportions, expressions, animation preview, GLB import/export)
+- Character presets including elephant, monkey, bear, giraffe, gorilla, and human variants
 - Environments, style presets, camera keyframes, lighting, fog, soft shadows
 - Interactive studio: viewport, timeline, scene/character editors, undo/redo, save/export
 - Local deterministic rendering via Playwright + FFmpeg (MP4 / WebM / PNG)
@@ -75,13 +76,13 @@ Output lands in `render-output/elephant-monkey/film.mp4`.
 
 ## Agent integrations
 
-| Integration | Status |
-|---|---|
-| Cursor | Supported |
-| Claude Code | Supported |
-| ChatGPT / Codex | Partially supported / Experimental (see notes) |
-| Gemini | Experimental |
-| MCP server | Production STDIO + Streamable HTTP (see docs/MCP.md) |
+| Integration     | Status                                               |
+| --------------- | ---------------------------------------------------- |
+| Cursor          | Supported                                            |
+| Claude Code     | Supported                                            |
+| ChatGPT / Codex | Partially supported / Experimental (see notes)       |
+| Gemini          | Experimental                                         |
+| MCP server      | Production STDIO + Streamable HTTP (see docs/MCP.md) |
 
 Skill: [`skills/3d-cartoon-animator/SKILL.md`](skills/3d-cartoon-animator/SKILL.md)  
 Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md) · [`integrations/`](integrations/) · [`docs/MCP.md`](docs/MCP.md)

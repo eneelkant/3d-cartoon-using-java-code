@@ -25,13 +25,18 @@ export function TopNav() {
 
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 px-4 py-3 backdrop-blur">
-      <button className="brand text-left text-lg font-extrabold" onClick={() => setView('dashboard')} type="button">
+      <button
+        className="brand text-left text-lg font-extrabold"
+        onClick={() => setView('dashboard')}
+        type="button"
+      >
         3D Cartoon Animator Pro
       </button>
       <div className="min-w-0 flex-1 truncate text-sm text-[var(--muted)]">
         {project?.metadata.name ?? 'No project'} · {status}
       </div>
       <div className="flex flex-wrap gap-2">
+        <NavButton onClick={() => setView('characters')}>Characters</NavButton>
         <NavButton onClick={saveProject}>Save</NavButton>
         <NavButton onClick={undo}>Undo</NavButton>
         <NavButton onClick={redo}>Redo</NavButton>
@@ -46,9 +51,7 @@ export function TopNav() {
           Render
         </NavButton>
         <NavButton onClick={exportProject}>Export</NavButton>
-        <NavButton
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        >
+        <NavButton onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? 'Light' : 'Dark'}
         </NavButton>
       </div>
@@ -56,13 +59,7 @@ export function TopNav() {
   );
 }
 
-function NavButton({
-  children,
-  onClick,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-}) {
+function NavButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button
       className="rounded-md border border-[var(--border)] bg-[var(--bg-panel)] px-3 py-1.5 text-sm hover:border-[var(--accent)]"

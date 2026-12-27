@@ -1,6 +1,14 @@
 import { runProductionPipeline, runQualityChecks } from '@cartoon/agent-orchestrator';
 import { createId } from '@cartoon/project-core';
-import { DEFAULT_APPEARANCES } from '@cartoon/character-engine';
+import {
+  CHARACTER_PRESETS,
+  createCharacter,
+  DEFAULT_APPEARANCES,
+  definitionToInstance,
+  exportRigToGlb,
+  getAnimationClip,
+  listAnimationClips,
+} from '@cartoon/character-engine';
 import {
   ActionSchema,
   CharacterKindSchema,
@@ -9,10 +17,12 @@ import {
   ExpressionSchema,
   StoryboardDocumentSchema,
   StylePresetIdSchema,
+  type CharacterAppearance,
   type ProjectDocument,
 } from '@cartoon/shared-types';
 import { LIMITS } from '../limits.js';
 import { renderService } from '../jobs/render-service.js';
+import { characterLibraryStore } from '../store/character-library-store.js';
 import { projectRepo } from '../store/project-repo.js';
 import { ensureDir, resolveWorkspacePath } from '../workspace.js';
 import fs from 'node:fs/promises';
@@ -262,9 +272,7 @@ export async function cartoonListCharacters(args: { projectId?: string; sceneId?
     : project.scenes;
   return {
     profiles: project.characterProfiles,
-    instances: scenes.flatMap((s) =>
-      s.characters.map((c) => ({ ...c, sceneId: s.id })),
-    ),
+    instances: scenes.flatMap((s) => s.characters.map((c) => ({ ...c, sceneId: s.id }))),
   };
 }
 
@@ -634,10 +642,7 @@ export async function cartoonAddSubtitles(args: {
   return { cue };
 }
 
-export async function cartoonConfigureAudio(args: {
-  projectId: string;
-  masterVolume?: number;
-}) {
+export async function cartoonConfigureAudio(args: { projectId: string; masterVolume?: number }) {
   const project = await projectRepo.require(args.projectId);
   if (args.masterVolume !== undefined) project.audio.masterVolume = args.masterVolume;
   await projectRepo.save(project);
@@ -674,4 +679,223 @@ export async function cartoonExportAssets(args: { projectId: string }) {
   await ensureDir(resolveWorkspacePath('exports'));
   const result = await projectRepo.exportArchive(args.projectId, `${args.projectId}-assets.json`);
   return result;
+}
+
+export async function cartoonCharacterCreate(args: {
+  name?: string;
+  kind?: string;
+  presetId?: string;
+  prompt?: string;
+  description?: string;
+}) {
+  if (args.prompt) {
+    return { character: await characterLibraryStore.createFromPrompt(args.prompt, args.name) };
+  }
+  if (args.presetId) {
+    return { character: await characterLibraryStore.createFromPreset(args.presetId, args.name) };
+  }
+  if (!args.kind || !args.name) throw new Error('Provide kind+name, presetId, or prompt');
+  return {
+    character: await characterLibraryStore.create({
+      name: args.name,
+      kind: CharacterKindSchema.parse(args.kind),
+      description: args.description,
+    }),
+  };
+}
+
+export async function cartoonCharacterList(args: { query?: string; kind?: string; tag?: string }) {
+  return {
+    characters: await characterLibraryStore.list({
+      query: args.query,
+      kind: args.kind ? CharacterKindSchema.parse(args.kind) : undefined,
+      tag: args.tag,
+    }),
+    presets: CHARACTER_PRESETS.map((p) => ({ id: p.id, name: p.name, kind: p.kind })),
+  };
+}
+
+export async function cartoonCharacterGet(args: { characterId: string }) {
+  return { character: await characterLibraryStore.require(args.characterId) };
+}
+
+export async function cartoonCharacterUpdate(args: {
+  characterId: string;
+  name?: string;
+  description?: string;
+  tags?: string[];
+  defaultAction?: string;
+  defaultExpression?: string;
+}) {
+  const patch: Record<string, unknown> = {};
+  if (args.name) patch.name = args.name;
+  if (args.description !== undefined) patch.description = args.description;
+  if (args.tags) patch.tags = args.tags;
+  if (args.defaultAction) patch.defaultAction = ActionSchema.parse(args.defaultAction);
+  if (args.defaultExpression) {
+    patch.defaultExpression = ExpressionSchema.parse(args.defaultExpression);
+  }
+  return { character: await characterLibraryStore.update(args.characterId, patch) };
+}
+
+export async function cartoonCharacterDuplicate(args: { characterId: string; name?: string }) {
+  return { character: await characterLibraryStore.duplicate(args.characterId, args.name) };
+}
+
+export async function cartoonCharacterDelete(args: { characterId: string }) {
+  return { deleted: await characterLibraryStore.delete(args.characterId) };
+}
+
+export async function cartoonCharacterCustomize(args: {
+  characterId: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  eyeColor?: string;
+  hairColor?: string;
+  scale?: number;
+  proportions?: Partial<CharacterAppearance['proportions']>;
+}) {
+  const existing = await characterLibraryStore.require(args.characterId);
+  const appearance: CharacterAppearance = {
+    ...existing.appearance,
+    ...(args.primaryColor ? { primaryColor: args.primaryColor } : {}),
+    ...(args.secondaryColor ? { secondaryColor: args.secondaryColor } : {}),
+    ...(args.accentColor ? { accentColor: args.accentColor } : {}),
+    ...(args.eyeColor ? { eyeColor: args.eyeColor } : {}),
+    ...(args.hairColor ? { hairColor: args.hairColor } : {}),
+    ...(args.scale ? { scale: args.scale } : {}),
+    proportions: { ...existing.appearance.proportions, ...args.proportions },
+  };
+  return {
+    character: await characterLibraryStore.update(args.characterId, { appearance }),
+  };
+}
+
+export async function cartoonCharacterSetExpression(args: {
+  characterId: string;
+  expression: string;
+}) {
+  return {
+    character: await characterLibraryStore.update(args.characterId, {
+      defaultExpression: ExpressionSchema.parse(args.expression),
+    }),
+  };
+}
+
+export async function cartoonCharacterSetProportions(args: {
+  characterId: string;
+  proportions: Partial<CharacterAppearance['proportions']>;
+}) {
+  const existing = await characterLibraryStore.require(args.characterId);
+  return {
+    character: await characterLibraryStore.update(args.characterId, {
+      appearance: {
+        ...existing.appearance,
+        proportions: { ...existing.appearance.proportions, ...args.proportions },
+      },
+    }),
+  };
+}
+
+export async function cartoonCharacterImport(args: { archive: unknown }) {
+  return { character: await characterLibraryStore.importJson(args.archive) };
+}
+
+export async function cartoonCharacterExport(args: {
+  characterId: string;
+  format?: 'json' | 'glb';
+  filename?: string;
+}) {
+  const format = args.format ?? 'json';
+  if (format === 'json') {
+    const json = await characterLibraryStore.exportJson(args.characterId);
+    const filename = args.filename ?? `${args.characterId}.json`;
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      throw new Error('Invalid filename');
+    }
+    const outPath = resolveWorkspacePath('exports', filename);
+    await ensureDir(resolveWorkspacePath('exports'));
+    await fs.writeFile(outPath, json, 'utf8');
+    return { path: outPath, format: 'json' };
+  }
+
+  const def = await characterLibraryStore.require(args.characterId);
+  const instance = definitionToInstance(def, { id: `export_${def.id}` });
+  const rig = createCharacter(instance);
+  try {
+    const buf = await exportRigToGlb(rig);
+    const filename = args.filename ?? `${args.characterId}.glb`;
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      throw new Error('Invalid filename');
+    }
+    const outPath = resolveWorkspacePath('exports', filename);
+    await ensureDir(resolveWorkspacePath('exports'));
+    await fs.writeFile(outPath, Buffer.from(buf));
+    return { path: outPath, format: 'glb', bytes: buf.byteLength };
+  } finally {
+    rig.dispose();
+  }
+}
+
+export async function cartoonCharacterPreview(args: { characterId: string }) {
+  const character = await characterLibraryStore.require(args.characterId);
+  const clips = listAnimationClips(character.kind).map((c) => c.id);
+  return {
+    characterId: character.id,
+    name: character.name,
+    kind: character.kind,
+    appearance: character.appearance,
+    supportedClips: clips,
+  };
+}
+
+export async function cartoonCharacterAssignAnimation(args: {
+  characterId: string;
+  animationId: string;
+}) {
+  const clip = getAnimationClip(args.animationId as never);
+  if (!clip) throw new Error(`Unknown animation: ${args.animationId}`);
+  const character = await characterLibraryStore.require(args.characterId);
+  if (!clip.supportedKinds.includes(character.kind)) {
+    throw new Error(`Animation ${clip.id} not supported for ${character.kind}`);
+  }
+  return {
+    character: await characterLibraryStore.update(args.characterId, {
+      defaultAction: clip.action,
+    }),
+    clip,
+  };
+}
+
+export async function cartoonCharacterListAnimations(args: { kind?: string }) {
+  const kind = args.kind ? CharacterKindSchema.parse(args.kind) : undefined;
+  return { animations: listAnimationClips(kind) };
+}
+
+export async function cartoonCharacterGetAnimation(args: { animationId: string }) {
+  const clip = getAnimationClip(args.animationId as never);
+  if (!clip) throw new Error(`Unknown animation: ${args.animationId}`);
+  return { animation: clip };
+}
+
+export async function cartoonCharacterAddToScene(args: {
+  projectId: string;
+  sceneId: string;
+  characterId: string;
+}) {
+  const def = await characterLibraryStore.require(args.characterId);
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  const instance = definitionToInstance(def, {
+    id: createId('char'),
+    position: { x: scene.characters.length * 1.5 - 2, y: 0, z: 0 },
+  });
+  scene.characters.push(instance);
+  if (!project.characterProfiles.some((p) => p.id === def.id)) {
+    project.characterProfiles.push(def);
+  }
+  await projectRepo.save(project);
+  return { character: instance, libraryCharacterId: def.id };
 }

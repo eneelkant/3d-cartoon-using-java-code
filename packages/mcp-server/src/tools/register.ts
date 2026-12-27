@@ -313,7 +313,8 @@ export function registerTools(server: McpServer): void {
         actionDuration: z.number().optional(),
       },
     },
-    async (args) => runTool('cartoon_set_character_action', () => h.cartoonSetCharacterAction(args)),
+    async (args) =>
+      runTool('cartoon_set_character_action', () => h.cartoonSetCharacterAction(args)),
   );
 
   server.registerTool(
@@ -324,9 +325,7 @@ export function registerTools(server: McpServer): void {
         projectId: z.string().min(1),
         targetId: z.string().min(1),
         name: z.string().min(1),
-        kind: z
-          .enum(['character', 'camera', 'prop', 'audio', 'subtitle', 'light'])
-          .optional(),
+        kind: z.enum(['character', 'camera', 'prop', 'audio', 'subtitle', 'light']).optional(),
       },
     },
     async (args) => runTool('cartoon_add_animation', () => h.cartoonAddAnimation(args)),
@@ -603,6 +602,222 @@ export function registerTools(server: McpServer): void {
     },
     async (args) => runTool('cartoon_export_assets', () => h.cartoonExportAssets(args)),
   );
+
+  server.registerTool(
+    'cartoon_character_create',
+    {
+      description: 'Create a library character from kind, preset, or NL prompt',
+      inputSchema: {
+        name: z.string().optional(),
+        kind: z.string().optional(),
+        presetId: z.string().optional(),
+        prompt: z.string().optional(),
+        description: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_create', () => h.cartoonCharacterCreate(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_list',
+    {
+      description: 'List library characters and presets',
+      inputSchema: {
+        query: z.string().optional(),
+        kind: z.string().optional(),
+        tag: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_list', () => h.cartoonCharacterList(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_get',
+    {
+      description: 'Get a library character by ID',
+      inputSchema: { characterId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_character_get', () => h.cartoonCharacterGet(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_update',
+    {
+      description: 'Update library character metadata',
+      inputSchema: {
+        characterId: z.string().min(1),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        tags: z.array(z.string()).optional(),
+        defaultAction: z.string().optional(),
+        defaultExpression: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_update', () => h.cartoonCharacterUpdate(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_duplicate',
+    {
+      description: 'Duplicate a library character',
+      inputSchema: {
+        characterId: z.string().min(1),
+        name: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_duplicate', () => h.cartoonCharacterDuplicate(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_delete',
+    {
+      description: 'Delete a library character',
+      inputSchema: { characterId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_character_delete', () => h.cartoonCharacterDelete(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_customize',
+    {
+      description: 'Customize library character appearance colors/scale/proportions',
+      inputSchema: {
+        characterId: z.string().min(1),
+        primaryColor: z.string().optional(),
+        secondaryColor: z.string().optional(),
+        accentColor: z.string().optional(),
+        eyeColor: z.string().optional(),
+        hairColor: z.string().optional(),
+        scale: z.number().positive().optional(),
+        proportions: z
+          .object({
+            height: z.number().optional(),
+            headSize: z.number().optional(),
+            bodyWidth: z.number().optional(),
+            armLength: z.number().optional(),
+            legLength: z.number().optional(),
+            eyeSize: z.number().optional(),
+            earSize: z.number().optional(),
+            tailSize: z.number().optional(),
+          })
+          .optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_customize', () => h.cartoonCharacterCustomize(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_set_expression',
+    {
+      description: 'Set library character default expression',
+      inputSchema: {
+        characterId: z.string().min(1),
+        expression: z.string().min(1),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_character_set_expression', () => h.cartoonCharacterSetExpression(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_set_proportions',
+    {
+      description: 'Set library character proportions',
+      inputSchema: {
+        characterId: z.string().min(1),
+        proportions: z.object({
+          height: z.number().optional(),
+          headSize: z.number().optional(),
+          bodyWidth: z.number().optional(),
+          armLength: z.number().optional(),
+          legLength: z.number().optional(),
+          eyeSize: z.number().optional(),
+          earSize: z.number().optional(),
+          tailSize: z.number().optional(),
+        }),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_character_set_proportions', () => h.cartoonCharacterSetProportions(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_import',
+    {
+      description: 'Import a character archive JSON into the library',
+      inputSchema: { archive: z.unknown() },
+    },
+    async (args) => runTool('cartoon_character_import', () => h.cartoonCharacterImport(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_export',
+    {
+      description: 'Export library character as JSON or GLB into workspace exports/',
+      inputSchema: {
+        characterId: z.string().min(1),
+        format: z.enum(['json', 'glb']).optional(),
+        filename: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_character_export', () => h.cartoonCharacterExport(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_preview',
+    {
+      description: 'Preview metadata and supported clips for a library character',
+      inputSchema: { characterId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_character_preview', () => h.cartoonCharacterPreview(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_assign_animation',
+    {
+      description: 'Assign a reusable animation clip as the character default action',
+      inputSchema: {
+        characterId: z.string().min(1),
+        animationId: z.string().min(1),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_character_assign_animation', () => h.cartoonCharacterAssignAnimation(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_list_animations',
+    {
+      description: 'List animation clips (optionally filtered by kind)',
+      inputSchema: { kind: z.string().optional() },
+    },
+    async (args) =>
+      runTool('cartoon_character_list_animations', () => h.cartoonCharacterListAnimations(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_get_animation',
+    {
+      description: 'Get an animation clip definition',
+      inputSchema: { animationId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_character_get_animation', () => h.cartoonCharacterGetAnimation(args)),
+  );
+
+  server.registerTool(
+    'cartoon_character_add_to_scene',
+    {
+      description: 'Instance a library character into a project scene (stable libraryCharacterId)',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_character_add_to_scene', () => h.cartoonCharacterAddToScene(args)),
+  );
 }
 
-export const TOOL_COUNT = 45;
+export const TOOL_COUNT = 61;
