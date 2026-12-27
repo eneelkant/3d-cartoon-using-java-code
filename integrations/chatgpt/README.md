@@ -1,26 +1,44 @@
-# ChatGPT / Codex integration
+# ChatGPT / Codex MCP integration
 
-## Status: Partially supported / Experimental
+## Status: PARTIALLY COMPLETE — configuration depends on OpenAI product surface; not fully end-to-end tested in this repository against ChatGPT web
 
-| Surface | Status |
+## Distinction
+
+| Surface | Typical MCP access |
 |---|---|
-| Agent Skill (`SKILL.md`) | Supported as a portable skill folder |
-| Codex local skills (`~/.agents/skills`) | Supported when Codex reads Agent Skills |
-| ChatGPT web custom GPTs | Experimental — no identical skill loader; use MCP or paste workflow |
-| MCP tools | Supported via `@cartoon/mcp-server` where MCP is available |
+| **ChatGPT web** | May require Connectors / remote MCP with HTTPS + OAuth or vendor-specific auth — verify current OpenAI docs |
+| **Codex / CLI coding agents** | Often local STDIO or documented MCP server config — verify current Codex docs |
 
-## Codex setup
+Do **not** assume ChatGPT web and Codex share one config file format.
 
-```bash
-mkdir -p ~/.agents/skills
-cp -R skills/3d-cartoon-animator ~/.agents/skills/
+## Recommended path for this repo
+
+1. Prefer **local STDIO** via a coding agent that embeds MCP (Cursor/Claude/Codex CLI) using the same command as Cursor:
+
+```json
+{
+  "command": "pnpm",
+  "args": ["--filter", "@cartoon/mcp-server", "start"],
+  "env": {
+    "CARTOON_WORKSPACE": "/absolute/path/to/repo",
+    "CARTOON_REPO_ROOT": "/absolute/path/to/repo"
+  }
+}
 ```
 
-## ChatGPT web
+2. For **remote** endpoints, run Streamable HTTP with bearer token and HTTPS:
 
-ChatGPT web does not load this repository's skill files automatically. Prefer:
+```bash
+CARTOON_MCP_API_TOKEN=... pnpm --filter @cartoon/mcp-server start -- --http
+```
 
-1. MCP server connection where supported, or  
-2. Following `docs/AGENT-INTEGRATIONS.md` manually in the chat.
+Authenticate with `Authorization: Bearer <token>`. Never treat session IDs as credentials.
 
-Do not assume ChatGPT web, Codex, and API assistants share one integration path.
+## Auth
+
+- API bearer token (`CARTOON_MCP_API_TOKEN`) for shared-secret deployments
+- Optional JWT via issuer/audience/JWKS env vars for IdP-backed deployments
+
+## Verification
+
+Until OpenAI’s current MCP connector docs are exercised in CI, mark ChatGPT web as **compatibility verified to supported extent only** (docs + HTTP protocol tests in-repo).

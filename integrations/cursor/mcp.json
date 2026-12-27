@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "3d-cartoon-animator-pro": {
+      "command": "pnpm",
+      "args": ["--filter", "@cartoon/mcp-server", "start"],
+      "cwd": "/absolute/path/to/3d-cartoon-using-java-code",
+      "env": {
+        "CARTOON_WORKSPACE": "/absolute/path/to/3d-cartoon-using-java-code",
+        "CARTOON_REPO_ROOT": "/absolute/path/to/3d-cartoon-using-java-code"
+      }
+    }
+  }
+}

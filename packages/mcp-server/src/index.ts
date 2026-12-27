@@ -1,3 +1,10 @@
-export * from './server.js';
-export * from './tools.js';
-export * from './workspace.js';
+export { createMcpServer, startMcpStdio } from './server.js';
+export { startMcpHttp, startMcpHttpCli } from './http/server.js';
+export * from './tools/handlers.js';
+export { projectRepo } from './store/project-repo.js';
+export { jobStore } from './store/job-store.js';
+export { renderService } from './jobs/render-service.js';
+export { resolveWorkspacePath, getWorkspaceRoot } from './workspace.js';
+export { TOOL_COUNT } from './tools/register.js';
+export { PROMPT_COUNT } from './prompts/register.js';
+export { PACKAGE_VERSION, PACKAGE_NAME, MCP_SDK } from './version.js';

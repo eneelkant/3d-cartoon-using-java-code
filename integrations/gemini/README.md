@@ -1,27 +1,21 @@
-# Gemini integration
+# Google Gemini MCP integration
 
-## Status: Experimental / Partially supported
+## Status: PARTIALLY COMPLETE — product MCP support varies; validate against current Google AI / Gemini CLI docs
 
-| Surface | Status |
-|---|---|
-| Portable Agent Skill | Usable as documentation + workflow |
-| Gemini CLI / IDE skill folders | Experimental — verify the product's skill path |
-| MCP | Supported where Gemini hosts MCP clients |
+## Transports
 
-## Setup
+1. **STDIO** — when the Gemini CLI / IDE agent supports spawning local MCP servers, use the same launch command as Cursor (`pnpm --filter @cartoon/mcp-server start` with workspace env).
+2. **Streamable HTTP** — when remote MCP is supported, use `POST https://host/mcp` with bearer auth from this server.
 
-Point the Gemini tooling at:
+## Authentication
 
-```text
-skills/3d-cartoon-animator/SKILL.md
-```
+Set `CARTOON_MCP_API_TOKEN` (or JWT JWKS trio) for HTTP. Gemini-side OAuth/connector setup must follow Google’s docs — this server does not implement a custom Gemini OAuth UI.
 
-Or connect MCP:
+## Tool examples
 
-```bash
-pnpm mcp
-```
+Same `cartoon_*` catalog as other clients. Start with `cartoon_list_projects` and `cartoon://system/capabilities`.
 
-## Caveat
+## Limitations
 
-Gemini products do not all share one skill mechanism. Treat compatibility as experimental until verified in your specific Gemini surface.
+- Do not invent Gemini-specific JSON config keys here; Google’s documented format may differ from Cursor’s `mcpServers` map.
+- End-to-end Gemini UI testing is **not** claimed in this repository’s CI. In-repo coverage is protocol/HTTP/STDIO against the official TypeScript MCP SDK client.

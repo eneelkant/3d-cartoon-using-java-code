@@ -1,0 +1,608 @@
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import * as h from './handlers.js';
+import { runTool } from './result.js';
+
+const Preset = z.enum(['preview', 'standard', 'fullHd', 'ultraHd']);
+const Format = z.enum(['mp4', 'webm', 'pngSequence']);
+
+export function registerTools(server: McpServer): void {
+  server.registerTool(
+    'cartoon_create_project',
+    {
+      description: 'Create a new Cartoon Animator Pro project',
+      inputSchema: {
+        name: z.string().min(1),
+        prompt: z.string().optional(),
+        style: z.string().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_create_project', () => h.cartoonCreateProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_list_projects',
+    { description: 'List projects in the workspace', inputSchema: {} },
+    async () => runTool('cartoon_list_projects', () => h.cartoonListProjects()),
+  );
+
+  server.registerTool(
+    'cartoon_get_project',
+    {
+      description: 'Get a project by ID',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_get_project', () => h.cartoonGetProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_project',
+    {
+      description: 'Update project metadata',
+      inputSchema: {
+        projectId: z.string().min(1),
+        name: z.string().optional(),
+        prompt: z.string().optional(),
+        style: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_update_project', () => h.cartoonUpdateProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_duplicate_project',
+    {
+      description: 'Duplicate a project',
+      inputSchema: {
+        projectId: z.string().min(1),
+        name: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_duplicate_project', () => h.cartoonDuplicateProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_delete_project',
+    {
+      description: 'Delete a project',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_delete_project', () => h.cartoonDeleteProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_export_project',
+    {
+      description: 'Export a project archive JSON into the workspace',
+      inputSchema: {
+        projectId: z.string().min(1),
+        filename: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_export_project', () => h.cartoonExportProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_import_project',
+    {
+      description: 'Import a project archive',
+      inputSchema: { archive: z.unknown() },
+    },
+    async (args) => runTool('cartoon_import_project', () => h.cartoonImportProject(args)),
+  );
+
+  server.registerTool(
+    'cartoon_generate_storyboard',
+    {
+      description: 'Generate a storyboard (and optionally attach to a project)',
+      inputSchema: {
+        prompt: z.string().min(1),
+        title: z.string().optional(),
+        style: z.string().optional(),
+        projectId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_generate_storyboard', () => h.cartoonGenerateStoryboard(args)),
+  );
+
+  server.registerTool(
+    'cartoon_get_storyboard',
+    {
+      description: 'Get the storyboard for a project',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_get_storyboard', () => h.cartoonGetStoryboard(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_storyboard',
+    {
+      description: 'Replace the storyboard document on a project',
+      inputSchema: {
+        projectId: z.string().min(1),
+        storyboard: z.unknown(),
+      },
+    },
+    async (args) => runTool('cartoon_update_storyboard', () => h.cartoonUpdateStoryboard(args)),
+  );
+
+  server.registerTool(
+    'cartoon_validate_storyboard',
+    {
+      description: 'Validate storyboard schema and run quality checks',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_validate_storyboard', () => h.cartoonValidateStoryboard(args)),
+  );
+
+  server.registerTool(
+    'cartoon_create_scene',
+    {
+      description: 'Create a scene in a project',
+      inputSchema: {
+        projectId: z.string().min(1),
+        title: z.string().min(1),
+        duration: z.number().positive().optional(),
+        environment: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_create_scene', () => h.cartoonCreateScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_scene',
+    {
+      description: 'Update scene properties',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        title: z.string().optional(),
+        duration: z.number().positive().optional(),
+        environment: z.string().optional(),
+        backgroundColor: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_update_scene', () => h.cartoonUpdateScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_delete_scene',
+    {
+      description: 'Delete a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_delete_scene', () => h.cartoonDeleteScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_duplicate_scene',
+    {
+      description: 'Duplicate a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_duplicate_scene', () => h.cartoonDuplicateScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_reorder_scenes',
+    {
+      description: 'Reorder scenes by ID list',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneIds: z.array(z.string().min(1)).min(1),
+      },
+    },
+    async (args) => runTool('cartoon_reorder_scenes', () => h.cartoonReorderScenes(args)),
+  );
+
+  server.registerTool(
+    'cartoon_preview_scene',
+    {
+      description: 'Validate and summarize a scene for preview',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_preview_scene', () => h.cartoonPreviewScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_list_characters',
+    {
+      description: 'List character library or project/scene instances',
+      inputSchema: {
+        projectId: z.string().optional(),
+        sceneId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_list_characters', () => h.cartoonListCharacters(args)),
+  );
+
+  server.registerTool(
+    'cartoon_add_character',
+    {
+      description: 'Add a procedural character to a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        kind: z.string().min(1),
+        name: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_add_character', () => h.cartoonAddCharacter(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_character',
+    {
+      description: 'Update character name, action, or expression',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+        name: z.string().optional(),
+        action: z.string().optional(),
+        expression: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_update_character', () => h.cartoonUpdateCharacter(args)),
+  );
+
+  server.registerTool(
+    'cartoon_remove_character',
+    {
+      description: 'Remove a character from a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+      },
+    },
+    async (args) => runTool('cartoon_remove_character', () => h.cartoonRemoveCharacter(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_character',
+    {
+      description: 'Configure character transform',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+        position: z.object({ x: z.number(), y: z.number(), z: z.number() }).optional(),
+        rotation: z.object({ x: z.number(), y: z.number(), z: z.number() }).optional(),
+        scale: z.number().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_configure_character', () => h.cartoonConfigureCharacter(args)),
+  );
+
+  server.registerTool(
+    'cartoon_set_character_expression',
+    {
+      description: 'Set character facial expression',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+        expression: z.string().min(1),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_set_character_expression', () => h.cartoonSetCharacterExpression(args)),
+  );
+
+  server.registerTool(
+    'cartoon_set_character_action',
+    {
+      description: 'Set character action and timing',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        characterId: z.string().min(1),
+        action: z.string().min(1),
+        actionStart: z.number().optional(),
+        actionDuration: z.number().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_set_character_action', () => h.cartoonSetCharacterAction(args)),
+  );
+
+  server.registerTool(
+    'cartoon_add_animation',
+    {
+      description: 'Add an animation track to the timeline',
+      inputSchema: {
+        projectId: z.string().min(1),
+        targetId: z.string().min(1),
+        name: z.string().min(1),
+        kind: z
+          .enum(['character', 'camera', 'prop', 'audio', 'subtitle', 'light'])
+          .optional(),
+      },
+    },
+    async (args) => runTool('cartoon_add_animation', () => h.cartoonAddAnimation(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_animation',
+    {
+      description: 'Update animation track metadata',
+      inputSchema: {
+        projectId: z.string().min(1),
+        trackId: z.string().min(1),
+        muted: z.boolean().optional(),
+        locked: z.boolean().optional(),
+        name: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_update_animation', () => h.cartoonUpdateAnimation(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_keyframes',
+    {
+      description: 'Replace keyframes on an animation track',
+      inputSchema: {
+        projectId: z.string().min(1),
+        trackId: z.string().min(1),
+        keyframes: z.array(
+          z.object({
+            time: z.number(),
+            property: z.enum([
+              'position',
+              'rotation',
+              'scale',
+              'opacity',
+              'fov',
+              'intensity',
+              'custom',
+            ]),
+            value: z.union([
+              z.number(),
+              z.string(),
+              z.object({ x: z.number(), y: z.number(), z: z.number() }),
+            ]),
+            easing: z.string().optional(),
+          }),
+        ),
+      },
+    },
+    async (args) => runTool('cartoon_configure_keyframes', () => h.cartoonConfigureKeyframes(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_camera',
+    {
+      description: 'Configure scene camera',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        fov: z.number().positive().optional(),
+        position: z.object({ x: z.number(), y: z.number(), z: z.number() }).optional(),
+        lookAt: z.object({ x: z.number(), y: z.number(), z: z.number() }).optional(),
+      },
+    },
+    async (args) => runTool('cartoon_configure_camera', () => h.cartoonConfigureCamera(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_lighting',
+    {
+      description: 'Configure scene lighting',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        ambientIntensity: z.number().nonnegative().optional(),
+        ambientColor: z.string().optional(),
+        shadows: z.boolean().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_configure_lighting', () => h.cartoonConfigureLighting(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_environment',
+    {
+      description: 'Configure scene environment',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        environment: z.string().min(1),
+        backgroundColor: z.string().optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_configure_environment', () => h.cartoonConfigureEnvironment(args)),
+  );
+
+  server.registerTool(
+    'cartoon_create_render_job',
+    {
+      description: 'Queue a render job (non-blocking; poll with cartoon_get_render_job)',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().optional(),
+        preset: Preset.optional(),
+        format: Format.optional(),
+        maxSeconds: z.number().positive().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_create_render_job', () => h.cartoonCreateRenderJob(args)),
+  );
+
+  server.registerTool(
+    'cartoon_get_render_job',
+    {
+      description: 'Get render job status and output metadata',
+      inputSchema: { jobId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_get_render_job', () => h.cartoonGetRenderJob(args)),
+  );
+
+  server.registerTool(
+    'cartoon_list_render_jobs',
+    {
+      description: 'List recent render jobs',
+      inputSchema: { limit: z.number().int().positive().optional() },
+    },
+    async (args) => runTool('cartoon_list_render_jobs', () => h.cartoonListRenderJobs(args)),
+  );
+
+  server.registerTool(
+    'cartoon_cancel_render_job',
+    {
+      description: 'Cancel a render job',
+      inputSchema: { jobId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_cancel_render_job', () => h.cartoonCancelRenderJob(args)),
+  );
+
+  server.registerTool(
+    'cartoon_render_scene',
+    {
+      description: 'Queue a scene render job',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        preset: Preset.optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_scene', () => h.cartoonRenderScene(args)),
+  );
+
+  server.registerTool(
+    'cartoon_render_film',
+    {
+      description: 'Queue a full-film render job',
+      inputSchema: {
+        projectId: z.string().min(1),
+        preset: Preset.optional(),
+        format: Format.optional(),
+        maxSeconds: z.number().positive().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_film', () => h.cartoonRenderFilm(args)),
+  );
+
+  server.registerTool(
+    'cartoon_inspect_render',
+    {
+      description: 'Inspect a render job or output directory',
+      inputSchema: {
+        jobId: z.string().optional(),
+        outputDir: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_inspect_render', () => h.cartoonInspectRender(args)),
+  );
+
+  server.registerTool(
+    'cartoon_add_audio_track',
+    {
+      description: 'Add a procedural audio clip',
+      inputSchema: {
+        projectId: z.string().min(1),
+        name: z.string().min(1),
+        kind: z.enum(['music', 'sfx', 'voice', 'ambiance']),
+        duration: z.number().positive(),
+        start: z.number().optional(),
+        proceduralType: z
+          .enum(['beep', 'whoosh', 'splash', 'laugh', 'thud', 'birds', 'water'])
+          .optional(),
+        sceneId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_add_audio_track', () => h.cartoonAddAudioTrack(args)),
+  );
+
+  server.registerTool(
+    'cartoon_update_audio_track',
+    {
+      description: 'Update an audio clip',
+      inputSchema: {
+        projectId: z.string().min(1),
+        clipId: z.string().min(1),
+        volume: z.number().optional(),
+        start: z.number().optional(),
+        duration: z.number().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_update_audio_track', () => h.cartoonUpdateAudioTrack(args)),
+  );
+
+  server.registerTool(
+    'cartoon_add_subtitles',
+    {
+      description: 'Add a subtitle cue',
+      inputSchema: {
+        projectId: z.string().min(1),
+        text: z.string().min(1),
+        start: z.number(),
+        end: z.number(),
+        sceneId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_add_subtitles', () => h.cartoonAddSubtitles(args)),
+  );
+
+  server.registerTool(
+    'cartoon_configure_audio',
+    {
+      description: 'Configure master audio settings',
+      inputSchema: {
+        projectId: z.string().min(1),
+        masterVolume: z.number().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_configure_audio', () => h.cartoonConfigureAudio(args)),
+  );
+
+  server.registerTool(
+    'cartoon_export_video',
+    {
+      description: 'Queue an MP4 export render job',
+      inputSchema: {
+        projectId: z.string().min(1),
+        preset: Preset.optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_export_video', () => h.cartoonExportVideo(args)),
+  );
+
+  server.registerTool(
+    'cartoon_export_frames',
+    {
+      description: 'Queue a PNG sequence export job',
+      inputSchema: {
+        projectId: z.string().min(1),
+        preset: Preset.optional(),
+        maxSeconds: z.number().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_export_frames', () => h.cartoonExportFrames(args)),
+  );
+
+  server.registerTool(
+    'cartoon_export_assets',
+    {
+      description: 'Export project archive assets JSON',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_export_assets', () => h.cartoonExportAssets(args)),
+  );
+}
+
+export const TOOL_COUNT = 45;
