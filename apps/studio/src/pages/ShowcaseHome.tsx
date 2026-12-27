@@ -97,16 +97,15 @@ export function ShowcaseHome() {
 
       <main>
         <section className="showcase-hero" id="home" aria-labelledby="hero-title">
-          <div className="showcase-hero__media" aria-hidden={false}>
-            {!heroReady && (
-              <img
-                className="showcase-hero__poster"
-                src={assetUrl('showcase/hero/hero-poster.webp')}
-                alt=""
-                width={960}
-                height={960}
-              />
-            )}
+          <div className="showcase-hero__media">
+            <img
+              className="showcase-hero__poster"
+              src={assetUrl('showcase/hero/hero-poster.webp')}
+              alt="Ellie the Elephant and Miko the Monkey — original procedural character renders"
+              width={1280}
+              height={720}
+              style={{ opacity: heroReady ? 0 : 1 }}
+            />
             <video
               className="showcase-hero__video"
               poster={assetUrl('showcase/hero/hero-poster.webp')}
@@ -116,7 +115,7 @@ export function ShowcaseHome() {
               loop
               autoPlay
               onLoadedData={() => setHeroReady(true)}
-              aria-label="Animated preview of Ellie the Elephant and jungle showcase lighting"
+              aria-label="Motion preview of original procedural showcase characters"
             />
           </div>
           <div className="showcase-hero__copy">
