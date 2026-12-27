@@ -21,6 +21,7 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 - Agent Skill + Cursor / Claude / Codex / Gemini docs
 - Production MCP server (`cartoon_*` project, character, film, audio, render, and **agent workflow** tools)
 - **Agent Integrations** workspace + capability discovery (`cartoon_agent_capabilities`)
+- Production foundations: optional API auth/ACL, persisted projects, storage adapters, usage metering, Docker Compose (`deploy/`)
 - Vitest + Playwright CI
 
 ## Architecture
@@ -121,9 +122,20 @@ pnpm test:e2e
 pnpm build
 ```
 
+## Production stack (Docker)
+
+GitHub Pages hosts the Studio SPA only. For API + MCP + Studio together:
+
+```bash
+cp deploy/.env.example deploy/.env
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up --build
+```
+
+See [docs/P007-PRODUCTION-RELEASE.md](docs/P007-PRODUCTION-RELEASE.md) and [docs/OPS.md](docs/OPS.md).
+
 ## Security
 
-See [SECURITY.md](SECURITY.md) and [docs/SECURITY.md](docs/SECURITY.md).
+See [docs/SECURITY.md](docs/SECURITY.md).
 
 ## License
 
@@ -143,6 +155,9 @@ Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - [MCP](docs/MCP.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Roadmap](docs/ROADMAP.md)
+- [P007 Production Release](docs/P007-PRODUCTION-RELEASE.md)
+- [Ops](docs/OPS.md)
+- [Release process](docs/RELEASE.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 

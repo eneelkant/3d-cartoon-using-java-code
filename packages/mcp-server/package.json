@@ -1,6 +1,6 @@
 {
   "name": "@cartoon/mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "Production MCP server for 3D Cartoon Animator Pro",
@@ -29,6 +29,7 @@
     "@cartoon/agent-orchestrator": "workspace:*",
     "@cartoon/audio-engine": "workspace:*",
     "@cartoon/character-engine": "workspace:*",
+    "@cartoon/platform": "workspace:*",
     "@cartoon/project-core": "workspace:*",
     "@cartoon/rendering-engine": "workspace:*",
     "@cartoon/shared-types": "workspace:*",
