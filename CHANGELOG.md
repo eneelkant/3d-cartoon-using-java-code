@@ -9,11 +9,13 @@
 - MCP HTTP `/ready` probe (data dir + ffmpeg + auth config)
 - Docker Compose full stack under `deploy/` (API, MCP, Studio)
 - Docs: `P007-PRODUCTION-RELEASE.md`, `SECURITY.md`, `OPS.md`, `RELEASE.md`
+- **P008 Animation Intelligence**: facial/IK/retarget/acting layers, `evaluateCharacterAnimation`, 6 `cartoon_animation_*` MCP tools (127 total), Studio Animation Intelligence workspace, timeline character-track evaluation
 
 ### Notes
 
 - GitHub Pages remains Studio SPA only — not the full stack
 - `oauth_stub` and S3-without-credentials are local/demo paths, not production IdP/cloud claims
+- Animation clips remain backward compatible; intelligence layers are additive optional project state
 
 ## 0.1.0 — 2026-12-27
 

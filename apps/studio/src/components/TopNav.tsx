@@ -41,6 +41,7 @@ export function TopNav() {
         <NavButton onClick={() => setView('dialogue')}>Dialogue Studio</NavButton>
         <NavButton onClick={() => setView('render')}>Render</NavButton>
         <NavButton onClick={() => setView('agents')}>Agents</NavButton>
+        <NavButton onClick={() => setView('animation')}>Animation</NavButton>
         <NavButton onClick={saveProject}>Save</NavButton>
         <NavButton onClick={undo}>Undo</NavButton>
         <NavButton onClick={redo}>Redo</NavButton>

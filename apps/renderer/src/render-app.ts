@@ -1,6 +1,6 @@
 import { CartoonScene } from '@cartoon/animation-engine';
 import { dialoguePlaybackAt } from '@cartoon/audio-engine/browser';
-import { createCharacter } from '@cartoon/character-engine';
+import { createCharacter, evaluateCharacterAnimation } from '@cartoon/character-engine';
 import { buildEnvironment, buildProp } from '@cartoon/scene-engine';
 import type { ProjectDocument, SceneConfig } from '@cartoon/shared-types';
 import { transitionOverlayOpacity } from '@cartoon/timeline-engine';
@@ -89,21 +89,29 @@ function main(): void {
   window.__CARTOON_SET_TIME__ = (time: number) => {
     const { scene, local } = sceneAtTime(project, time);
     if (scene.id !== currentSceneId || !cartoon) mountScene(scene);
-    for (const character of characters) character.update(local);
-
     const faceStates = dialoguePlaybackAt(project.audio?.dialogue ?? [], time);
     for (const character of characters) {
+      const instance = scene.characters.find((c) => c.id === character.id);
       const state = faceStates.find(
         (s) =>
           s.characterId === character.id ||
           (character.libraryCharacterId != null &&
             s.characterId === character.libraryCharacterId),
       );
-      if (state) {
-        character.setExpression(state.expression);
-        character.setViseme(state.visemeId, state.intensity);
+      if (instance) {
+        evaluateCharacterAnimation(character, instance, local, {
+          intelligence: project.animationIntelligence,
+          dialogueExpression: state?.expression,
+          dialogueViseme: state?.visemeId,
+        });
       } else {
-        character.clearViseme();
+        character.update(local);
+        if (state) {
+          character.setExpression(state.expression);
+          character.setViseme(state.visemeId, state.intensity);
+        } else {
+          character.clearViseme();
+        }
       }
     }
 

@@ -2048,3 +2048,172 @@ export async function cartoonAgentProjectContext(args: { projectId: string }) {
     },
   };
 }
+
+// —— P008 Animation Intelligence ——
+
+function ensureAnimationIntelligence(project: {
+  animationIntelligence?: import('@cartoon/shared-types').AnimationIntelligenceState;
+}): import('@cartoon/shared-types').AnimationIntelligenceState {
+  if (!project.animationIntelligence) {
+    project.animationIntelligence = {
+      layers: [],
+      ikTargets: [],
+      retargetMaps: [],
+      actingCues: [],
+    };
+  }
+  return project.animationIntelligence;
+}
+
+export async function cartoonAnimationListLayers(args: {
+  projectId: string;
+  characterId?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const state = ensureAnimationIntelligence(project);
+  const layers = args.characterId
+    ? state.layers.filter((l) => l.characterId === args.characterId)
+    : state.layers;
+  return {
+    layers,
+    ikTargets: args.characterId
+      ? state.ikTargets.filter((t) => t.characterId === args.characterId)
+      : state.ikTargets,
+    actingCues: args.characterId
+      ? state.actingCues.filter((c) => c.characterId === args.characterId)
+      : state.actingCues,
+    retargetMaps: state.retargetMaps,
+  };
+}
+
+export async function cartoonAnimationUpsertLayer(args: {
+  projectId: string;
+  layer: {
+    id?: string;
+    name: string;
+    kind: 'base' | 'facial' | 'ik' | 'retarget' | 'acting' | 'track';
+    characterId: string;
+    enabled?: boolean;
+    weight?: number;
+    start?: number;
+    duration?: number;
+    clipId?: string;
+    expression?: string;
+    action?: string;
+  };
+}) {
+  const { AnimationLayerSchema } = await import('@cartoon/shared-types');
+  const project = await projectRepo.require(args.projectId);
+  const state = ensureAnimationIntelligence(project);
+  const id = args.layer.id ?? createId('alyr');
+  const parsed = AnimationLayerSchema.parse({ ...args.layer, id });
+  const idx = state.layers.findIndex((l) => l.id === id);
+  if (idx >= 0) state.layers[idx] = parsed;
+  else state.layers.push(parsed);
+  await projectRepo.save(project);
+  return { layer: parsed };
+}
+
+export async function cartoonAnimationSetIkTarget(args: {
+  projectId: string;
+  target: {
+    id?: string;
+    characterId: string;
+    chain: 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg' | 'head' | 'tail';
+    target: { x: number; y: number; z: number };
+    enabled?: boolean;
+    blend?: number;
+    start?: number;
+    duration?: number;
+  };
+}) {
+  const { IkTargetSchema } = await import('@cartoon/shared-types');
+  const project = await projectRepo.require(args.projectId);
+  const state = ensureAnimationIntelligence(project);
+  const id = args.target.id ?? createId('ik');
+  const parsed = IkTargetSchema.parse({ ...args.target, id });
+  const idx = state.ikTargets.findIndex((t) => t.id === id);
+  if (idx >= 0) state.ikTargets[idx] = parsed;
+  else state.ikTargets.push(parsed);
+  await projectRepo.save(project);
+  return { ikTarget: parsed };
+}
+
+export async function cartoonAnimationRetargetClip(args: {
+  projectId: string;
+  sourceKind: string;
+  targetKind: string;
+  name?: string;
+  actionMap?: Record<string, string>;
+}) {
+  const { CharacterKindSchema, RetargetMapSchema } = await import('@cartoon/shared-types');
+  const { buildDefaultRetargetMap } = await import('@cartoon/character-engine');
+  const project = await projectRepo.require(args.projectId);
+  const state = ensureAnimationIntelligence(project);
+  const sourceKind = CharacterKindSchema.parse(args.sourceKind);
+  const targetKind = CharacterKindSchema.parse(args.targetKind);
+  const base = buildDefaultRetargetMap(sourceKind, targetKind);
+  const parsed = RetargetMapSchema.parse({
+    ...base,
+    id: createId('rtmap'),
+    name: args.name ?? base.name,
+    actionMap: { ...base.actionMap, ...(args.actionMap ?? {}) },
+  });
+  state.retargetMaps.push(parsed);
+  await projectRepo.save(project);
+  return { retargetMap: parsed };
+}
+
+export async function cartoonAnimationAddActingCue(args: {
+  projectId: string;
+  cue: {
+    id?: string;
+    characterId: string;
+    kind: 'emphasis' | 'glance' | 'gesture' | 'reaction' | 'hold';
+    time: number;
+    duration?: number;
+    intensity?: number;
+    expression?: string;
+    notes?: string;
+  };
+}) {
+  const { ActingCueSchema } = await import('@cartoon/shared-types');
+  const project = await projectRepo.require(args.projectId);
+  const state = ensureAnimationIntelligence(project);
+  const id = args.cue.id ?? createId('act');
+  const parsed = ActingCueSchema.parse({ ...args.cue, id });
+  state.actingCues.push(parsed);
+  await projectRepo.save(project);
+  return { actingCue: parsed };
+}
+
+export async function cartoonAnimationPreview(args: {
+  projectId: string;
+  characterId: string;
+  time?: number;
+  sceneId?: string;
+}) {
+  const { previewAnimationState } = await import('@cartoon/character-engine');
+  const { evaluateCharacterTracks } = await import('@cartoon/timeline-engine');
+  const project = await projectRepo.require(args.projectId);
+  const time = args.time ?? 0;
+  let instance =
+    project.scenes
+      .flatMap((s) => s.characters.map((c) => ({ sceneId: s.id, character: c })))
+      .find((x) => x.character.id === args.characterId)?.character ?? null;
+  if (args.sceneId) {
+    const scene = project.scenes.find((s) => s.id === args.sceneId);
+    instance = scene?.characters.find((c) => c.id === args.characterId) ?? instance;
+  }
+  if (!instance) throw new Error(`Character not found: ${args.characterId}`);
+  const summary = previewAnimationState(instance, time, project.animationIntelligence);
+  const tracks = evaluateCharacterTracks(project.timeline, args.characterId, time);
+  return {
+    characterId: args.characterId,
+    time,
+    summary,
+    trackSamples: tracks,
+    layerCount: project.animationIntelligence?.layers.length ?? 0,
+    note: 'JSON preview only — no GPU render. Use render tools for frames/video.',
+  };
+}

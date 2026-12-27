@@ -22,6 +22,7 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 - Production MCP server (`cartoon_*` project, character, film, audio, render, and **agent workflow** tools)
 - **Agent Integrations** workspace + capability discovery (`cartoon_agent_capabilities`)
 - Production foundations: optional API auth/ACL, persisted projects, storage adapters, usage metering, Docker Compose (`deploy/`)
+- **Animation Intelligence**: additive facial / IK / retarget / acting layers + MCP tools + Studio workspace
 - Vitest + Playwright CI
 
 ## Architecture
@@ -156,6 +157,7 @@ Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Roadmap](docs/ROADMAP.md)
 - [P007 Production Release](docs/P007-PRODUCTION-RELEASE.md)
+- [Animation Intelligence](docs/ANIMATION-INTELLIGENCE.md)
 - [Ops](docs/OPS.md)
 - [Release process](docs/RELEASE.md)
 - [Contributing](CONTRIBUTING.md)
