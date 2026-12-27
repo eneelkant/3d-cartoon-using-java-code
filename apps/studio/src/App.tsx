@@ -4,6 +4,7 @@ import { Dashboard } from './pages/Dashboard';
 import { DialogueStudio } from './pages/DialogueStudio';
 import { FilmDirector } from './pages/FilmDirector';
 import { NewProject } from './pages/NewProject';
+import { AgentIntegrations } from './pages/AgentIntegrations';
 import { RenderDashboard } from './pages/RenderDashboard';
 import { StudioWorkspace } from './pages/StudioWorkspace';
 import { useStudioStore } from './store';
@@ -25,6 +26,7 @@ export function App() {
       {view === 'director' && <FilmDirector />}
       {view === 'dialogue' && <DialogueStudio />}
       {view === 'render' && <RenderDashboard />}
+      {view === 'agents' && <AgentIntegrations />}
     </div>
   );
 }

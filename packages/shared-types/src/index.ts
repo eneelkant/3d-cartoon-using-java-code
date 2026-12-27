@@ -12,3 +12,4 @@ export * from './style.js';
 export * from './project.js';
 export * from './render.js';
 export * from './render-production.js';
+export * from './agent.js';

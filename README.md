@@ -19,7 +19,8 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 - **Production render engine**: persistent jobs, priority queue, local workers, profiles (720p–4K gated), artifacts, Render Dashboard
 - Offline espeak-ng TTS, procedural audio bed, dialogue ducking, subtitle cues
 - Agent Skill + Cursor / Claude / Codex / Gemini docs
-- Production MCP server (`cartoon_*` project, character, film, audio, and render tools)
+- Production MCP server (`cartoon_*` project, character, film, audio, render, and **agent workflow** tools)
+- **Agent Integrations** workspace + capability discovery (`cartoon_agent_capabilities`)
 - Vitest + Playwright CI
 
 ## Architecture

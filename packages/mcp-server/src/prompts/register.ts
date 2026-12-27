@@ -410,6 +410,76 @@ export function registerPrompts(server: McpServer): void {
         ].join('\n'),
       ),
   );
+
+  server.registerPrompt(
+    'cartoon_agent_create_film_workflow',
+    {
+      description: 'Run the create_film_from_story agent workflow',
+      argsSchema: {
+        story: z.string(),
+        durationSeconds: z.string().optional(),
+      },
+    },
+    async ({ story, durationSeconds }) =>
+      userText(
+        [
+          'Call cartoon_agent_workflow_execute with workflowId=create_film_from_story.',
+          `inputs.story=${story}`,
+          durationSeconds ? `inputs.durationSeconds=${durationSeconds}` : '',
+          'Then poll cartoon_agent_workflow_status until completed/failed/waiting_job.',
+          'If waiting_job, poll cartoon_render_get with run.renderJobId.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_agent_discover_capabilities',
+    {
+      description: 'Discover product capabilities before acting',
+      argsSchema: {},
+    },
+    async () =>
+      userText(
+        'Read cartoon://system/capabilities and cartoon://system/integrations. Call cartoon_agent_capabilities and cartoon_agent_workflow_list. Respect client transport limits; do not invent unsupported MCP features.',
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_agent_resume_long_job',
+    {
+      description: 'Resume monitoring a long-running render or workflow',
+      argsSchema: {
+        runId: z.string().optional(),
+        jobId: z.string().optional(),
+      },
+    },
+    async ({ runId, jobId }) =>
+      userText(
+        [
+          runId ? `Poll cartoon_agent_workflow_status runId=${runId}.` : '',
+          jobId
+            ? `Poll cartoon_render_get jobId=${jobId} or read cartoon://jobs/${jobId}/status.`
+            : '',
+          'Jobs persist in SQLite across sessions.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_agent_diagnose_and_retry_render',
+    {
+      description: 'Diagnose a failed render via agent workflow',
+      argsSchema: { jobId: z.string() },
+    },
+    async ({ jobId }) =>
+      userText(
+        `Execute workflow diagnose_render_failure with inputs.jobId=${jobId}. Only cartoon_render_retry when diagnosis.retryable is true.`,
+      ),
+  );
 }
 
-export const PROMPT_COUNT = 24;
+export const PROMPT_COUNT = 28;

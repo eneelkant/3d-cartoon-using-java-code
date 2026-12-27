@@ -21,14 +21,14 @@ Tagline: *From a simple prompt to a complete animated cartoon film.*
 
 ## Workflow
 
-1. **Understand the prompt** — characters, setting, beats, tone, camera wishes, audio.
-2. **Generate a storyboard** — call the mock/AI director or MCP `generate_storyboard`.
-3. **Review with the user** — titles, durations, actions, camera notes.
-4. **Materialize a project** — scenes, character instances, props (e.g. breakable bridge).
-5. **Preview** — studio viewport or `preview_scene`.
-6. **Quality check** — missing characters, duration mismatch, black frames.
-7. **Render** — local renderer CLI; never claim success without a playable file.
-8. **Export** — project JSON archive and/or video.
+1. **Discover capabilities** — `cartoon_agent_capabilities` / `cartoon://system/capabilities` (do not invent unsupported client features).
+2. **Understand the prompt** — characters, setting, beats, tone, camera wishes, audio.
+3. **Prefer composable tools** — or `cartoon_agent_workflow_execute` (e.g. `create_film_from_story`).
+4. **Generate / refine storyboard** — Film Director tools or workflow steps.
+5. **Dialogue & audio** — P004 tools; lip-sync is approximate unless phoneme alignment is available.
+6. **Validate continuity** — then `cartoon_render_submit` (P005) or workflow `submit_render`.
+7. **Poll long jobs** — `cartoon_agent_workflow_status` / `cartoon_render_get` (jobs persist across sessions).
+8. **Never claim success** without a playable artifact / ffprobe metadata.
 
 ## Commands
 
