@@ -1,6 +1,7 @@
-import type { ProjectDocument, StoryboardDocument } from '@cartoon/shared-types';
+import type { FilmShot, ProjectDocument, StoryboardDocument } from '@cartoon/shared-types';
 import { ProjectDocumentSchema } from '@cartoon/shared-types';
 import { createId, nowIso } from '@cartoon/project-core';
+import { legacyShotToFilmType, shotsToCameraConfig } from '@cartoon/animation-engine';
 
 function storyboardToScenes(storyboard: StoryboardDocument) {
   return storyboard.scenes.map((scene) => {
@@ -12,6 +13,7 @@ function storyboardToScenes(storyboard: StoryboardDocument) {
         id: charId,
         kind: profile?.kind ?? ('human' as const),
         name: profile?.name ?? charId,
+        libraryCharacterId: charId,
         position,
         rotation: { x: 0, y: 0, z: 0 },
         expression: action?.expression ?? ('neutral' as const),
@@ -21,29 +23,48 @@ function storyboardToScenes(storyboard: StoryboardDocument) {
       };
     });
 
-    const cameraKeyframes = scene.camera.map((cam, index) => {
-      const t = cam.start;
-      const radius = cam.shot === 'close' ? 4 : cam.shot === 'medium' ? 8 : 14;
-      const height = cam.shot === 'close' ? 2 : 5;
-      const angle = (index / Math.max(1, scene.camera.length)) * Math.PI * 0.5;
+    const positions: Record<string, { x: number; y: number; z: number }> = {
+      ...scene.characterPositions,
+    };
+
+    const shots: FilmShot[] = scene.camera.map((cam, index) => {
+      const mapped = cam.shotType
+        ? { shotType: cam.shotType, movement: cam.movement ?? ('static' as const) }
+        : legacyShotToFilmType(cam.shot);
       return {
-        time: t,
-        position: {
-          x: Math.cos(angle) * radius,
-          y: height,
-          z: Math.sin(angle) * radius + 6,
-        },
-        lookAt: { x: 0, y: 1, z: 0 },
-        fov: cam.shot === 'close' ? 35 : 45,
+        id: `${scene.id}_shot_${index + 1}`,
+        name: cam.description.slice(0, 48) || `Shot ${index + 1}`,
+        description: cam.description,
+        shotType: mapped.shotType,
+        movement: mapped.movement,
+        start: cam.start,
+        duration: cam.duration,
+        characterFocusId: cam.characterFocusId,
+        environmentFocus: false,
+        animationRefs: [],
+        easing: 'easeInOut' as const,
       };
     });
 
+    const camera = shots.length
+      ? shotsToCameraConfig(shots, positions)
+      : {
+          type: 'perspective' as const,
+          position: { x: 8, y: 6, z: 12 },
+          lookAt: { x: 0, y: 1, z: 0 },
+          fov: 45,
+          near: 0.1,
+          far: 500,
+          keyframes: [],
+        };
+
     const props =
-      scene.environment === 'jungle'
+      scene.environment === 'jungle' || scene.environment === 'river'
         ? [
             {
               id: `${scene.id}_bridge`,
               kind: 'bridge' as const,
+              libraryPropId: 'prop_bridge_main',
               position: { x: 0, y: 0.2, z: 0 },
               rotation: { x: 0, y: 0, z: 0 },
               scale: { x: 1, y: 1, z: 1 },
@@ -60,17 +81,12 @@ function storyboardToScenes(storyboard: StoryboardDocument) {
       duration: scene.duration,
       environment: scene.environment,
       backgroundColor: '#87ceeb',
+      timeOfDay: 'day' as const,
+      weather: 'clear' as const,
       characters,
       props,
-      camera: {
-        type: 'perspective' as const,
-        position: cameraKeyframes[0]?.position ?? { x: 8, y: 6, z: 12 },
-        lookAt: { x: 0, y: 1, z: 0 },
-        fov: 45,
-        near: 0.1,
-        far: 500,
-        keyframes: cameraKeyframes,
-      },
+      camera,
+      shots,
       lighting: {
         ambient: { color: '#99bbdd', intensity: 0.5 },
         lights: [
@@ -96,6 +112,16 @@ function storyboardToScenes(storyboard: StoryboardDocument) {
       },
       transitionIn: scene.transitionIn,
       transitionOut: scene.transitionOut,
+      transitionInEffect: {
+        type: scene.transitionIn,
+        duration: scene.transitionIn === 'cut' ? 0 : 0.5,
+        easing: 'easeInOut' as const,
+      },
+      transitionOutEffect: {
+        type: scene.transitionOut,
+        duration: scene.transitionOut === 'cut' ? 0 : 0.5,
+        easing: 'easeInOut' as const,
+      },
       audioTrackIds: [],
       subtitleIds: [],
     };
@@ -132,31 +158,52 @@ export function storyboardToProject(
     timeline: {
       fps: 24,
       duration: storyboard.totalDuration,
-      tracks: scenes.flatMap((scene) =>
-        scene.characters.map((character) => ({
-          id: createId('track'),
-          name: `${character.name} / ${scene.title}`,
-          kind: 'character' as const,
-          targetId: character.id,
-          keyframes: [
-            {
-              id: createId('kf'),
-              time: character.actionStart,
-              property: 'position' as const,
-              value: character.position,
-              easing: 'easeInOut' as const,
-            },
-          ],
-          muted: false,
-          locked: false,
-        })),
-      ),
+      tracks: [
+        ...scenes.flatMap((scene) =>
+          scene.characters.map((character) => ({
+            id: createId('track'),
+            name: `${character.name} / ${scene.title}`,
+            kind: 'character' as const,
+            targetId: character.id,
+            keyframes: [
+              {
+                id: createId('kf'),
+                time: character.actionStart,
+                property: 'position' as const,
+                value: character.position,
+                easing: 'easeInOut' as const,
+              },
+            ],
+            muted: false,
+            locked: false,
+          })),
+        ),
+        ...scenes.flatMap((scene) =>
+          scene.shots.map((shot) => ({
+            id: createId('track'),
+            name: `Camera / ${shot.name}`,
+            kind: 'camera' as const,
+            targetId: shot.id,
+            keyframes: [
+              {
+                id: createId('kf'),
+                time: shot.start,
+                property: 'fov' as const,
+                value: 45,
+                easing: shot.easing,
+              },
+            ],
+            muted: false,
+            locked: false,
+          })),
+        ),
+      ],
     },
     audio: {
       clips: [
         {
           id: createId('audio'),
-          name: 'Jungle Ambience',
+          name: 'Ambience',
           kind: 'ambiance',
           procedural: { type: 'birds', duration: storyboard.totalDuration },
           start: 0,
@@ -165,49 +212,11 @@ export function storyboardToProject(
           fadeIn: 0.5,
           fadeOut: 0.5,
         },
-        {
-          id: createId('audio'),
-          name: 'Splash',
-          kind: 'sfx',
-          procedural: { type: 'splash', duration: 0.8 },
-          start: 9.5,
-          duration: 0.8,
-          volume: 0.8,
-          fadeIn: 0,
-          fadeOut: 0.2,
-          sceneId: 'scene_03',
-        },
-        {
-          id: createId('audio'),
-          name: 'Laugh',
-          kind: 'sfx',
-          procedural: { type: 'laugh', duration: 2 },
-          start: 13,
-          duration: 2,
-          volume: 0.7,
-          fadeIn: 0,
-          fadeOut: 0.3,
-          sceneId: 'scene_04',
-        },
       ],
-      subtitles: [
-        {
-          id: createId('sub'),
-          text: 'Watch your step, Ellie!',
-          start: 4.5,
-          end: 7,
-          sceneId: 'scene_02',
-        },
-        {
-          id: createId('sub'),
-          text: 'Ha ha ha!',
-          start: 13.2,
-          end: 15.5,
-          sceneId: 'scene_04',
-        },
-      ],
+      subtitles: [],
       masterVolume: 1,
     },
     selectedSceneId: scenes[0]?.id,
+    selectedShotId: scenes[0]?.shots[0]?.id,
   });
 }

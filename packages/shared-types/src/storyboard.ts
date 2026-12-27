@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ActionSchema, CharacterKindSchema, ExpressionSchema } from './character.js';
-import { EnvironmentKindSchema, TransitionSchema } from './scene.js';
+import { CameraShotTypeSchema, CameraMovementSchema, TransitionSchema } from './film.js';
+import { EnvironmentKindSchema } from './scene.js';
 import { StylePresetIdSchema } from './style.js';
 import { Vec3Schema } from './vec.js';
 
@@ -25,9 +26,12 @@ export type StoryboardAction = z.infer<typeof StoryboardActionSchema>;
 
 export const StoryboardCameraInstructionSchema = z.object({
   shot: z.enum(['wide', 'medium', 'close', 'tracking', 'orbit', 'dolly', 'pov']),
+  shotType: CameraShotTypeSchema.optional(),
+  movement: CameraMovementSchema.optional(),
   description: z.string(),
   start: z.number().nonnegative(),
   duration: z.number().positive(),
+  characterFocusId: z.string().optional(),
 });
 export type StoryboardCameraInstruction = z.infer<typeof StoryboardCameraInstructionSchema>;
 

@@ -5,7 +5,7 @@ import { DeterministicMockDirector, storyboardToProject } from '@cartoon/storybo
 
 const projectStore = new ProjectStore();
 
-export type StudioView = 'dashboard' | 'new' | 'studio' | 'characters';
+export type StudioView = 'dashboard' | 'new' | 'studio' | 'characters' | 'director';
 
 interface StudioState {
   theme: 'dark' | 'light';

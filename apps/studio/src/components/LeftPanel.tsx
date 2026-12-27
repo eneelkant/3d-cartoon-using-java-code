@@ -13,6 +13,10 @@ const ENVIRONMENTS: EnvironmentKind[] = [
   'fantasyForest',
   'desert',
   'mountain',
+  'grassland',
+  'beach',
+  'village',
+  'indoor',
 ];
 
 export function LeftPanel() {
@@ -41,6 +45,8 @@ export function LeftPanel() {
                   duration: 4,
                   environment: 'jungle' as const,
                   backgroundColor: '#87ceeb',
+                  timeOfDay: 'day' as const,
+                  weather: 'clear' as const,
                   characters: [],
                   props: [],
                   camera: p.scenes[0]?.camera ?? {
@@ -52,6 +58,7 @@ export function LeftPanel() {
                     far: 500,
                     keyframes: [],
                   },
+                  shots: [],
                   lighting: p.scenes[0]?.lighting ?? {
                     ambient: { color: '#88aacc', intensity: 0.5 },
                     lights: [],

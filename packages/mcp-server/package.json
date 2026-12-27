@@ -32,6 +32,7 @@
     "@cartoon/rendering-engine": "workspace:*",
     "@cartoon/shared-types": "workspace:*",
     "@cartoon/storyboard-engine": "workspace:*",
+    "@cartoon/timeline-engine": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",

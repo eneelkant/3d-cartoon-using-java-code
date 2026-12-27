@@ -276,6 +276,9 @@ importers:
       '@cartoon/storyboard-engine':
         specifier: workspace:*
         version: link:../storyboard-engine
+      '@cartoon/timeline-engine':
+        specifier: workspace:*
+        version: link:../timeline-engine
       '@modelcontextprotocol/sdk':
         specifier: 1.32.3
         version: 1.32.3(zod@3.25.76)
@@ -362,12 +365,18 @@ importers:
 
   packages/storyboard-engine:
     dependencies:
+      '@cartoon/animation-engine':
+        specifier: workspace:*
+        version: link:../animation-engine
       '@cartoon/project-core':
         specifier: workspace:*
         version: link:../project-core
       '@cartoon/shared-types':
         specifier: workspace:*
         version: link:../shared-types
+      '@cartoon/timeline-engine':
+        specifier: workspace:*
+        version: link:../timeline-engine
     devDependencies:
       typescript:
         specifier: ^5.8.2

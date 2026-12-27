@@ -1,8 +1,16 @@
 import { z } from 'zod';
 import { CameraConfigSchema } from './camera.js';
 import { CharacterInstanceSchema } from './character.js';
+import {
+  FilmShotSchema,
+  TransitionEffectSchema,
+  TransitionSchema,
+  type Transition,
+} from './film.js';
 import { LightingConfigSchema } from './lighting.js';
 import { ColorSchema, Vec3Schema } from './vec.js';
+
+export { TransitionSchema, type Transition };
 
 export const EnvironmentKindSchema = z.enum([
   'jungle',
@@ -13,11 +21,18 @@ export const EnvironmentKindSchema = z.enum([
   'fantasyForest',
   'desert',
   'mountain',
+  'grassland',
+  'beach',
+  'village',
+  'indoor',
 ]);
 export type EnvironmentKind = z.infer<typeof EnvironmentKindSchema>;
 
-export const TransitionSchema = z.enum(['cut', 'fade', 'dissolve', 'wipe']);
-export type Transition = z.infer<typeof TransitionSchema>;
+export const TimeOfDaySchema = z.enum(['dawn', 'day', 'dusk', 'night']);
+export type TimeOfDay = z.infer<typeof TimeOfDaySchema>;
+
+export const WeatherSchema = z.enum(['clear', 'cloudy', 'rain', 'fog']);
+export type Weather = z.infer<typeof WeatherSchema>;
 
 export const PropSchema = z.object({
   id: z.string().min(1),
@@ -27,6 +42,8 @@ export const PropSchema = z.object({
   scale: Vec3Schema.default({ x: 1, y: 1, z: 1 }),
   color: ColorSchema.optional(),
   breakAt: z.number().nonnegative().optional(),
+  /** Stable identity for props reused across scenes */
+  libraryPropId: z.string().optional(),
   metadata: z.record(z.unknown()).optional(),
 });
 export type Prop = z.infer<typeof PropSchema>;
@@ -38,12 +55,17 @@ export const SceneConfigSchema = z.object({
   duration: z.number().positive().default(4),
   environment: EnvironmentKindSchema.default('jungle'),
   backgroundColor: ColorSchema.default('#87ceeb'),
+  timeOfDay: TimeOfDaySchema.default('day'),
+  weather: WeatherSchema.default('clear'),
   characters: z.array(CharacterInstanceSchema).default([]),
   props: z.array(PropSchema).default([]),
   camera: CameraConfigSchema.default({}),
   lighting: LightingConfigSchema.default({}),
+  shots: z.array(FilmShotSchema).default([]),
   transitionIn: TransitionSchema.default('cut'),
   transitionOut: TransitionSchema.default('cut'),
+  transitionInEffect: TransitionEffectSchema.optional(),
+  transitionOutEffect: TransitionEffectSchema.optional(),
   audioTrackIds: z.array(z.string()).default([]),
   subtitleIds: z.array(z.string()).default([]),
 });

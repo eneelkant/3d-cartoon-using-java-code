@@ -4,34 +4,38 @@
 
 ## Apps
 
-- `apps/studio` — React + Vite creative studio with interactive Three.js viewport and **Character Studio**
-- `apps/renderer` — Playwright + FFmpeg offline renderer CLI
+- `apps/studio` — React + Vite creative studio with Character Studio and **Film Director**
+- `apps/renderer` — Playwright + FFmpeg offline renderer CLI (includes transition overlays)
 - `apps/api` — Hono API for projects and storyboard generation
 
 ## Packages
 
-- `shared-types` — Zod schemas for projects, scenes, characters (`CharacterDefinition` library identity), storyboards, render configs
+- `shared-types` — Zod schemas for projects, films/shots, characters, storyboards, render configs
 - `project-core` — versioned project CRUD and archives
-- `storyboard-engine` — deterministic mock director + storyboard→project materialization
-- `timeline-engine` — keyframes, easing, playhead helpers
-- `animation-engine` — CartoonScene, camera, lighting
+- `storyboard-engine` — deterministic film director, templates, continuity, storyboard→project
+- `timeline-engine` — keyframes, easing, playhead, film timeline + transition windows
+- `animation-engine` — CartoonScene, camera controller, **camera director**
 - `character-engine` — procedural presets, proportions, facial expressions, clip registry, library store, GLB I/O, NL parser
 - `scene-engine` — environments and style presets
 - `audio-engine` — clip gain, subtitles, procedural SFX
 - `rendering-engine` — presets, safe paths, ffmpeg arg builders
 - `agent-orchestrator` — prompt→storyboard→QC pipeline
-- `mcp-server` — MCP tool surface (projects, render jobs, character library) over the same APIs
+- `mcp-server` — MCP tools for projects, characters, films, and render jobs
 
 ## Character identity
 
 Library characters are versioned `CharacterDefinition` records (stable IDs). Scene `CharacterInstance` rows may reference `libraryCharacterId` and optionally set `appearanceOverride`. See `docs/CHARACTER-DATA-MODEL.md`.
 
+## Film layer
+
+Optional `project.film` settings plus per-scene `shots[]` and transition effects. See `docs/FILM-DATA-MODEL.md`.
+
 ## Data flow
 
 ```text
-Prompt → Director → Storyboard JSON → Project Document
-     → Studio Preview / Character Studio (WebGL)
-     → Renderer (frames) → FFmpeg → MP4/WebM
+Prompt → Film Director → Storyboard + Shots → Project Document
+     → Studio / Film Director / Character Studio (WebGL)
+     → Renderer (frames + transition overlay) → FFmpeg → MP4/WebM
 ```
 
-AI providers are optional adapters. Core rendering and character generation are deterministic local code.
+AI providers are optional adapters. Core rendering, character generation, and film direction are deterministic local code.
