@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "pnpm --filter @cartoon/shared-types --filter @cartoon/project-core --filter @cartoon/timeline-engine --filter @cartoon/storyboard-engine --filter @cartoon/agent-orchestrator --filter @cartoon/animation-engine --filter @cartoon/character-engine --filter @cartoon/scene-engine --filter @cartoon/audio-engine --filter @cartoon/rendering-engine run build && tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
