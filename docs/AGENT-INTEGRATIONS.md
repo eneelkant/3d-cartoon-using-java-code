@@ -2,12 +2,15 @@
 
 Portable skill: `skills/3d-cartoon-animator/SKILL.md`
 
-| Agent | Status | Notes |
-|---|---|---|
-| Cursor | Supported | Skill + `.cursor/rules` + optional MCP |
-| Claude Code | Supported | Copy skill into `~/.claude/skills` |
-| Codex | Partially supported | Skill folder supported; verify host path |
-| ChatGPT web | Experimental | No universal skill loader; use MCP/manual workflow |
-| Gemini | Experimental | Product-specific skill/MCP support varies |
+| Agent                 | MCP               | Primary transport   | Verified live in-repo | Notes                                 |
+| --------------------- | ----------------- | ------------------- | --------------------- | ------------------------------------- |
+| Cursor                | Yes               | STDIO               | Yes                   | `integrations/cursor/mcp.json`        |
+| Claude Code / Desktop | Yes               | STDIO               | Yes                   | Confirm Desktop remote MCP separately |
+| ChatGPT / Codex       | Product-dependent | Often HTTP / manual | No                    | Do not claim universal skill loader   |
+| Gemini                | Product-dependent | Manual / HTTP       | No                    | Verify current Google docs            |
 
-See `integrations/*/README.md` for install steps.
+Capability discovery: `cartoon_agent_capabilities` · `cartoon://system/capabilities` · `cartoon://system/integrations`
+
+Workflows: `docs/AGENT-WORKFLOWS.md` · tools `cartoon_agent_workflow_*`
+
+Guides: `docs/AGENT-CLIENT-CONFIGURATION.md` · `docs/MCP-TRANSPORTS.md` · `docs/AGENT-SECURITY.md`

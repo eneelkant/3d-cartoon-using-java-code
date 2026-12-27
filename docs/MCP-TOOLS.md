@@ -1,10 +1,12 @@
 # MCP Tools, Resources, Prompts
 
-## Tools (114)
+## Tools (121)
 
 P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `cartoon_dialogue_*`, `cartoon_audio_track_*`, `cartoon_audio_mix_preview`, `cartoon_subtitle_*`, and `cartoon_film_audio_render`.
 
 P005 production render tools: `cartoon_render_submit`, `cartoon_render_list`, `cartoon_render_get`, `cartoon_render_cancel`, `cartoon_render_retry`, `cartoon_render_prioritize`, `cartoon_render_profiles`, `cartoon_render_validate`, `cartoon_render_preview`, `cartoon_render_history`, `cartoon_render_artifact_list`, `cartoon_render_artifact_get`, `cartoon_render_worker_status`, `cartoon_render_system_status`.
+
+P006 agent tools: `cartoon_agent_capabilities`, `cartoon_agent_workflow_list`, `cartoon_agent_workflow_execute`, `cartoon_agent_workflow_status`, `cartoon_agent_workflow_cancel`, `cartoon_agent_integration_status`, `cartoon_agent_project_context`.
 
 ### Project management
 
@@ -83,6 +85,10 @@ P005 production render tools: `cartoon_render_submit`, `cartoon_render_list`, `c
 | `cartoon://system/capabilities`                               | Server capability summary |
 | `cartoon://system/health`                                     | Health + metrics          |
 
-## Prompts (24)
+### Agent ecosystem (P006)
+
+`cartoon_agent_capabilities`, `cartoon_agent_workflow_list`, `cartoon_agent_workflow_execute`, `cartoon_agent_workflow_status`, `cartoon_agent_workflow_cancel`, `cartoon_agent_integration_status`, `cartoon_agent_project_context`
+
+## Prompts (28)
 
 Includes P001–P004 prompts plus P005: `cartoon_diagnose_failed_render`, `cartoon_render_selected_scenes`, `cartoon_generate_production_output` (and updated prepare/optimize render prompts). See `docs/RENDER-MCP.md`.

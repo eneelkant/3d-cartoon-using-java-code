@@ -1961,3 +1961,90 @@ export async function cartoonRenderQueuePause() {
 export async function cartoonRenderQueueResume() {
   return renderService.resumeQueue();
 }
+
+// —— P006 Agent Ecosystem ——
+
+export async function cartoonAgentCapabilities() {
+  const { buildCapabilityManifest } = await import('../agent/capabilities.js');
+  const { TOOL_COUNT } = await import('./register.js');
+  const { PROMPT_COUNT } = await import('../prompts/register.js');
+  return buildCapabilityManifest({ toolCount: TOOL_COUNT, promptCount: PROMPT_COUNT });
+}
+
+export async function cartoonAgentWorkflowList() {
+  const { listWorkflowDefinitions } = await import('../agent/workflows.js');
+  return { workflows: listWorkflowDefinitions() };
+}
+
+export async function cartoonAgentWorkflowExecute(args: {
+  workflowId: string;
+  inputs?: Record<string, unknown>;
+  idempotencyKey?: string;
+}) {
+  const { executeWorkflow } = await import('../agent/executor.js');
+  const { AgentWorkflowIdSchema } = await import('@cartoon/shared-types');
+  const workflowId = AgentWorkflowIdSchema.parse(args.workflowId);
+  const run = await executeWorkflow(workflowId, args.inputs ?? {}, {
+    idempotencyKey: args.idempotencyKey,
+  });
+  return { run };
+}
+
+export async function cartoonAgentWorkflowStatus(args: { runId: string }) {
+  const { getWorkflowRun } = await import('../agent/executor.js');
+  const run = await getWorkflowRun(args.runId);
+  if (!run) throw new Error('Workflow run not found');
+  return { run };
+}
+
+export async function cartoonAgentWorkflowCancel(args: { runId: string }) {
+  const { cancelWorkflow } = await import('../agent/executor.js');
+  return { run: await cancelWorkflow(args.runId) };
+}
+
+export async function cartoonAgentIntegrationStatus(args?: { clientId?: string }) {
+  const { integrationStatus, getIntegration } = await import('../agent/integrations.js');
+  if (args?.clientId) {
+    const { AgentClientIdSchema } = await import('@cartoon/shared-types');
+    const clientId = AgentClientIdSchema.parse(args.clientId);
+    const integration = getIntegration(clientId);
+    if (!integration) throw new Error('Unknown client');
+    return { integration };
+  }
+  return integrationStatus();
+}
+
+export async function cartoonAgentProjectContext(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  return {
+    context: {
+      projectId: project.metadata.id,
+      name: project.metadata.name,
+      updatedAt: project.metadata.updatedAt,
+      duration: project.timeline.duration,
+      sceneCount: project.scenes.length,
+      scenes: project.scenes.map((s) => ({
+        id: s.id,
+        title: s.title,
+        duration: s.duration,
+        shotCount: s.shots.length,
+        characterCount: s.characters.length,
+      })),
+      characters: (project.characterProfiles ?? []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        kind: c.kind,
+      })),
+      dialogueCount: project.audio?.dialogue?.length ?? 0,
+      trackCount: project.audio?.tracks?.length ?? 0,
+      film: project.film
+        ? {
+            genre: project.film.genre,
+            targetDuration: project.film.targetDuration,
+            fps: project.film.fps,
+          }
+        : null,
+      storyboardPresent: Boolean(project.storyboard),
+    },
+  };
+}

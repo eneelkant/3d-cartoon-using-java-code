@@ -193,6 +193,28 @@ export async function startMcpHttp(options: HttpServerOptions = {}): Promise<{
     res.json({ artifacts });
   });
 
+  // Agent Integrations bridge (authenticated)
+  const { buildCapabilityManifest } = await import('../agent/capabilities.js');
+  const { integrationStatus } = await import('../agent/integrations.js');
+  const { listWorkflowDefinitions } = await import('../agent/workflows.js');
+  const { workflowStore } = await import('../store/workflow-store.js');
+  const { TOOL_COUNT } = await import('../tools/register.js');
+  const { PROMPT_COUNT } = await import('../prompts/register.js');
+
+  app.get('/agent/capabilities', authMiddleware, async (_req, res) => {
+    res.json(buildCapabilityManifest({ toolCount: TOOL_COUNT, promptCount: PROMPT_COUNT }));
+  });
+  app.get('/agent/integrations', authMiddleware, async (_req, res) => {
+    res.json(integrationStatus());
+  });
+  app.get('/agent/workflows', authMiddleware, async (_req, res) => {
+    res.json({ workflows: listWorkflowDefinitions() });
+  });
+  app.get('/agent/workflows/runs', authMiddleware, async (req, res) => {
+    const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
+    res.json({ runs: await workflowStore.list(50, { projectId }) });
+  });
+
   // Stateful sessions (optional)
   const sessions = new Map<
     string,

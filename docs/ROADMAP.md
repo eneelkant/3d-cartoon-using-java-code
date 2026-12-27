@@ -1,9 +1,7 @@
 # Roadmap
 
-- P005 Production Rendering Engine shipped (persistent jobs, local workers, profiles, dashboard, MCP)
-- P006 Agent Ecosystem (multi-client MCP integrations, NL film workflows) — see `docs/P006-AGENT-ECOSYSTEM-PLAN.md` after merge
-- Deeper facial blendshapes and optional GLTF character packs (license-cleared)
-- Incremental re-render of dirty frame ranges
-- Optional cloud / remote render workers (interface documented; not implemented in P005)
-- Broader Gemini/ChatGPT first-party skill verification
-- Additional example films (ocean, city, product)
+- P005 Production Rendering Engine shipped — merged `#7` @ `09b7e92`
+- P006 AI Agent Ecosystem — in progress (`cursor/p006-agent-ecosystem-d687`)
+- P007 Public Production Release — planned after P006 merge
+- P008 Advanced Animation Intelligence — planned after P007 merge
+- See `docs/P006-P008-MASTER-PLAN.md`

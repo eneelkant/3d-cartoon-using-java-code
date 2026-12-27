@@ -1,16 +1,20 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { DEFAULT_APPEARANCES, listAnimationClips } from '@cartoon/character-engine';
 import { listProductionProfiles } from '@cartoon/rendering-engine';
+import { buildCapabilityManifest } from '../agent/capabilities.js';
+import { integrationStatus } from '../agent/integrations.js';
 import { checkSystemHealth } from '../jobs/validate-output.js';
 import { workerSystemStatus } from '../jobs/workers.js';
 import { artifactStore } from '../store/artifact-store.js';
 import { jobStore } from '../store/job-store.js';
+import { workflowStore } from '../store/workflow-store.js';
 import { characterLibraryStore } from '../store/character-library-store.js';
 import { projectRepo } from '../store/project-repo.js';
-import { getWorkspaceRoot } from '../workspace.js';
 import { TOOL_COUNT } from '../tools/register.js';
+import { PROMPT_COUNT } from '../prompts/register.js';
 import { metricsSnapshot } from '../metrics.js';
 import { LIMITS } from '../limits.js';
+import * as agentHandlers from '../tools/handlers.js';
 
 function textContents(uri: string, data: unknown) {
   return {
@@ -393,27 +397,53 @@ export function registerResources(server: McpServer): void {
       mimeType: 'application/json',
     },
     async (uri) =>
-      textContents(uri.href, {
-        name: '3d-cartoon-animator-pro',
-        version: '0.1.0',
-        protocol: 'MCP via @modelcontextprotocol/sdk@1.32.3',
-        toolCount: TOOL_COUNT,
-        transports: ['stdio', 'streamable-http'],
-        workspace: getWorkspaceRoot(),
-        audio: {
-          ttsProvider: 'espeak-ng',
-          lipSync: 'approximate text-duration visemes',
-          formats: ['wav', 'mp3', 'ogg', 'm4a'],
-        },
-        rendering: {
-          localWorkers: true,
-          remoteWorkers: false,
-          profiles: ['preview', 'standard', 'high', 'ultra'],
-          maxConcurrentRenders: LIMITS.maxConcurrentRenders,
-          maxWidth: LIMITS.maxWidth,
-          maxHeight: LIMITS.maxHeight,
-        },
-      }),
+      textContents(
+        uri.href,
+        buildCapabilityManifest({ toolCount: TOOL_COUNT, promptCount: PROMPT_COUNT }),
+      ),
+  );
+
+  server.registerResource(
+    'system-integrations',
+    'cartoon://system/integrations',
+    {
+      title: 'Agent client integrations',
+      description: 'Honest per-client transport matrix (no secrets)',
+      mimeType: 'application/json',
+    },
+    async (uri) => textContents(uri.href, integrationStatus()),
+  );
+
+  server.registerResource(
+    'project-context',
+    new ResourceTemplate('cartoon://projects/{projectId}/context', { list: undefined }),
+    {
+      title: 'Compact project context',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const ctx = await agentHandlers.cartoonAgentProjectContext({
+        projectId: String(vars.projectId),
+      });
+      return textContents(uri.href, ctx.context);
+    },
+  );
+
+  server.registerResource(
+    'job-status',
+    new ResourceTemplate('cartoon://jobs/{jobId}/status', { list: undefined }),
+    {
+      title: 'Render or workflow job status',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const id = String(vars.jobId);
+      const renderJob = await jobStore.get(id);
+      if (renderJob) return textContents(uri.href, { kind: 'render', job: renderJob });
+      const wf = await workflowStore.get(id);
+      if (wf) return textContents(uri.href, { kind: 'workflow', run: wf });
+      throw new Error('Job not found');
+    },
   );
 
   server.registerResource(
@@ -435,5 +465,5 @@ export function registerResources(server: McpServer): void {
   );
 }
 
-export const RESOURCE_STATIC_COUNT = 9;
-export const RESOURCE_TEMPLATE_COUNT = 13;
+export const RESOURCE_STATIC_COUNT = 10;
+export const RESOURCE_TEMPLATE_COUNT = 15;

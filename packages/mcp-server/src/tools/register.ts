@@ -1484,6 +1484,73 @@ export function registerTools(server: McpServer): void {
     },
     async () => runTool('cartoon_render_system_status', () => h.cartoonRenderSystemStatus()),
   );
+
+  // —— P006 Agent Ecosystem ——
+  server.registerTool(
+    'cartoon_agent_capabilities',
+    {
+      description: 'Versioned agent capability manifest (tools, workflows, client compatibility)',
+      inputSchema: {},
+    },
+    async () => runTool('cartoon_agent_capabilities', () => h.cartoonAgentCapabilities()),
+  );
+  server.registerTool(
+    'cartoon_agent_workflow_list',
+    {
+      description: 'List agent workflow templates',
+      inputSchema: {},
+    },
+    async () => runTool('cartoon_agent_workflow_list', () => h.cartoonAgentWorkflowList()),
+  );
+  server.registerTool(
+    'cartoon_agent_workflow_execute',
+    {
+      description: 'Execute a named agent workflow (composes existing tools; persists run state)',
+      inputSchema: {
+        workflowId: z.string().min(1),
+        inputs: z.record(z.unknown()).optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_agent_workflow_execute', () => h.cartoonAgentWorkflowExecute(args)),
+  );
+  server.registerTool(
+    'cartoon_agent_workflow_status',
+    {
+      description: 'Get persistent agent workflow run status (survives session end)',
+      inputSchema: { runId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_agent_workflow_status', () => h.cartoonAgentWorkflowStatus(args)),
+  );
+  server.registerTool(
+    'cartoon_agent_workflow_cancel',
+    {
+      description: 'Cancel an agent workflow run and associated render job if any',
+      inputSchema: { runId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_agent_workflow_cancel', () => h.cartoonAgentWorkflowCancel(args)),
+  );
+  server.registerTool(
+    'cartoon_agent_integration_status',
+    {
+      description: 'Client integration compatibility and config paths (no secrets)',
+      inputSchema: { clientId: z.enum(['cursor', 'claude', 'chatgpt', 'gemini']).optional() },
+    },
+    async (args) =>
+      runTool('cartoon_agent_integration_status', () => h.cartoonAgentIntegrationStatus(args)),
+  );
+  server.registerTool(
+    'cartoon_agent_project_context',
+    {
+      description: 'Compact project context for agents (no credentials or raw paths)',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_agent_project_context', () => h.cartoonAgentProjectContext(args)),
+  );
 }
 
-export const TOOL_COUNT = 114;
+export const TOOL_COUNT = 121;
