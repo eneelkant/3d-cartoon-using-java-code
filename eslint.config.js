@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/test-results/**',
       '**/out/**',
       '**/render-output/**',
+      'scripts/showcase-capture-bundle.js',
       'pnpm-lock.yaml',
     ],
   },

@@ -72,7 +72,6 @@ try {
   }
 
   // Screenshot main canvas for each listed character card
-  const cards = page.locator('[data-character-id], .character-card, button').filter({ hasText: /Ellie|Miko|Bruno|Gigi|Goro|Leo|Ruby|Spark|Elephant|Monkey|Bear|Giraffe|Gorilla|Lion|Rabbit|Fantasy/i });
   const canvas = page.locator('canvas').first();
   await canvas.waitFor({ state: 'visible', timeout: 15000 });
 
