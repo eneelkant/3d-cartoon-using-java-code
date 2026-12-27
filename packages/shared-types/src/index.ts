@@ -2,6 +2,7 @@ export * from './vec.js';
 export * from './camera.js';
 export * from './lighting.js';
 export * from './character.js';
+export * from './film.js';
 export * from './scene.js';
 export * from './storyboard.js';
 export * from './timeline.js';

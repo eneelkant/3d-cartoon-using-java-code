@@ -213,6 +213,94 @@ export function registerPrompts(server: McpServer): void {
         `Ensure library character ${characterId} is referenced via libraryCharacterId when adding to scenes in project ${projectId}. Use cartoon_character_add_to_scene for each scene; avoid duplicating appearance copies.`,
       ),
   );
+
+  server.registerPrompt(
+    'cartoon_create_film_from_story',
+    {
+      description: 'Create a cartoon film from a natural-language story',
+      argsSchema: {
+        story: z.string().describe('Full story premise'),
+        durationSeconds: z.string().optional(),
+      },
+    },
+    async ({ story, durationSeconds }) =>
+      userText(
+        [
+          'Use cartoon_film_create with the story as prompt.',
+          `Story: ${story}`,
+          durationSeconds ? `targetDuration: ${durationSeconds}` : '',
+          'Then cartoon_film_validate_continuity, cartoon_film_preview, and cartoon_film_render (preview preset).',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_generate_cinematic_storyboard',
+    {
+      description: 'Generate a cinematic storyboard with shot types and camera moves',
+      argsSchema: {
+        projectId: z.string().optional(),
+        story: z.string(),
+      },
+    },
+    async ({ projectId, story }) =>
+      userText(
+        `Call cartoon_film_generate_storyboard with prompt="${story}"${projectId ? ` and projectId=${projectId}` : ''}. Prefer adventure or comedy templates. Inspect shots via cartoon://films/{id}/scenes/{sceneId}.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_improve_camera_directions',
+    {
+      description: 'Improve camera directions on an existing film',
+      argsSchema: { projectId: z.string(), sceneId: z.string() },
+    },
+    async ({ projectId, sceneId }) =>
+      userText(
+        `For project ${projectId} scene ${sceneId}, list shots then use cartoon_film_set_camera / cartoon_film_update_shot to vary establishing, tracking, and close reaction coverage. Avoid jumps between consecutive shots.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_review_scene_continuity',
+    {
+      description: 'Review scene continuity for a film',
+      argsSchema: { projectId: z.string() },
+    },
+    async ({ projectId }) =>
+      userText(
+        `Run cartoon_film_validate_continuity on ${projectId}. Fix missing libraryCharacterId refs, invalid shot ranges, and transition durations. Re-check until continuity.ok is true.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_optimize_film_duration',
+    {
+      description: 'Optimize film duration toward a target',
+      argsSchema: {
+        projectId: z.string(),
+        targetSeconds: z.string(),
+      },
+    },
+    async ({ projectId, targetSeconds }) =>
+      userText(
+        `Adjust scene durations in ${projectId} via cartoon_film_update_scene so total ≈ ${targetSeconds}s. Keep shot start+duration within each scene. Update film targetDuration with cartoon_film_update.`,
+      ),
+  );
+
+  server.registerPrompt(
+    'cartoon_prepare_film_for_rendering',
+    {
+      description: 'Prepare a film for rendering',
+      argsSchema: { projectId: z.string() },
+    },
+    async ({ projectId }) =>
+      userText(
+        `Validate continuity for ${projectId}, confirm transitions via cartoon_film_preview, then cartoon_film_render with preview or standard preset. Poll cartoon_get_render_job until completed.`,
+      ),
+  );
 }
 
-export const PROMPT_COUNT = 12;
+export const PROMPT_COUNT = 18;

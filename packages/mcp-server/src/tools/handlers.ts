@@ -11,15 +11,22 @@ import {
 } from '@cartoon/character-engine';
 import {
   ActionSchema,
+  CameraMovementSchema,
+  CameraShotTypeSchema,
   CharacterKindSchema,
   EasingSchema,
   EnvironmentKindSchema,
   ExpressionSchema,
+  FilmGenreSchema,
+  FilmShotSchema,
   StoryboardDocumentSchema,
   StylePresetIdSchema,
+  TransitionSchema,
   type CharacterAppearance,
   type ProjectDocument,
 } from '@cartoon/shared-types';
+import { DeterministicFilmDirector, validateFilmContinuity } from '@cartoon/storyboard-engine';
+import { syncTimelineDuration, totalFilmDuration } from '@cartoon/timeline-engine';
 import { LIMITS } from '../limits.js';
 import { renderService } from '../jobs/render-service.js';
 import { characterLibraryStore } from '../store/character-library-store.js';
@@ -158,17 +165,19 @@ export async function cartoonCreateScene(args: {
 }) {
   const project = await projectRepo.require(args.projectId);
   const environment = EnvironmentKindSchema.parse(args.environment ?? 'jungle');
-  const scene = {
+  const scene: ProjectDocument['scenes'][number] = {
     id: createId('scene'),
     title: args.title,
     description: '',
     duration: args.duration ?? 4,
     environment,
     backgroundColor: '#87ceeb',
-    characters: [] as ProjectDocument['scenes'][number]['characters'],
-    props: [] as ProjectDocument['scenes'][number]['props'],
+    timeOfDay: 'day',
+    weather: 'clear',
+    characters: [],
+    props: [],
     camera: {
-      type: 'perspective' as const,
+      type: 'perspective',
       position: { x: 8, y: 6, z: 12 },
       lookAt: { x: 0, y: 1, z: 0 },
       fov: 45,
@@ -176,13 +185,14 @@ export async function cartoonCreateScene(args: {
       far: 500,
       keyframes: [],
     },
+    shots: [],
     lighting: {
       ambient: { color: '#88aacc', intensity: 0.5 },
       lights: [],
       shadows: true,
     },
-    transitionIn: 'cut' as const,
-    transitionOut: 'cut' as const,
+    transitionIn: 'cut',
+    transitionOut: 'cut',
     audioTrackIds: [],
     subtitleIds: [],
   };
@@ -898,4 +908,395 @@ export async function cartoonCharacterAddToScene(args: {
   }
   await projectRepo.save(project);
   return { character: instance, libraryCharacterId: def.id };
+}
+
+// —— P003 Film Director ——
+
+export async function cartoonFilmCreate(args: {
+  prompt: string;
+  title?: string;
+  genre?: string;
+  targetDuration?: number;
+  templateId?: string;
+  style?: string;
+}) {
+  const director = new DeterministicFilmDirector();
+  const { project, storyboard, continuity } = await director.createFilmProject({
+    prompt: args.prompt,
+    title: args.title,
+    genre: args.genre ? FilmGenreSchema.parse(args.genre) : undefined,
+    targetDuration: args.targetDuration,
+    templateId: args.templateId,
+    style: args.style ? StylePresetIdSchema.parse(args.style) : undefined,
+  });
+  const saved = await projectRepo.save(project);
+  return {
+    projectId: saved.metadata.id,
+    project: saved,
+    storyboard,
+    continuity,
+    duration: totalFilmDuration(saved),
+  };
+}
+
+export async function cartoonFilmGet(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  return {
+    project,
+    film: project.film ?? null,
+    duration: totalFilmDuration(project),
+    continuity: validateFilmContinuity(project),
+  };
+}
+
+export async function cartoonFilmList() {
+  const projects = await projectRepo.list();
+  return {
+    films: projects
+      .filter((p) => p.film || p.metadata.tags?.includes('film-director'))
+      .map((p) => ({
+        id: p.metadata.id,
+        name: p.metadata.name,
+        genre: p.film?.genre,
+        duration: totalFilmDuration(p),
+        sceneCount: p.scenes.length,
+        updatedAt: p.metadata.updatedAt,
+      })),
+  };
+}
+
+export async function cartoonFilmUpdate(args: {
+  projectId: string;
+  title?: string;
+  description?: string;
+  genre?: string;
+  targetDuration?: number;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  if (args.title) {
+    project.metadata.name = args.title;
+    if (project.film) project.film.title = args.title;
+  }
+  if (args.description !== undefined) {
+    project.metadata.description = args.description;
+    if (project.film) project.film.description = args.description;
+  }
+  if (!project.film) {
+    project.film = {
+      schemaVersion: 1,
+      description: project.metadata.description,
+      genre: 'shortCartoon',
+      targetDuration: totalFilmDuration(project) || 60,
+      aspectRatio: '16:9',
+      fps: 24,
+      resolution: { width: 1280, height: 720 },
+      visualStyle: project.style,
+    };
+  }
+  if (args.genre) project.film.genre = FilmGenreSchema.parse(args.genre);
+  if (args.targetDuration) project.film.targetDuration = args.targetDuration;
+  return { project: await projectRepo.save(project) };
+}
+
+export async function cartoonFilmDelete(args: { projectId: string }) {
+  return { deleted: await projectRepo.delete(args.projectId) };
+}
+
+export async function cartoonFilmGenerateStoryboard(args: {
+  projectId?: string;
+  prompt: string;
+  title?: string;
+  genre?: string;
+  targetDuration?: number;
+  templateId?: string;
+}) {
+  const director = new DeterministicFilmDirector();
+  const { project, storyboard, continuity } = await director.createFilmProject({
+    prompt: args.prompt,
+    title: args.title,
+    genre: args.genre ? FilmGenreSchema.parse(args.genre) : undefined,
+    targetDuration: args.targetDuration,
+    templateId: args.templateId,
+  });
+  if (args.projectId) {
+    const existing = await projectRepo.require(args.projectId);
+    existing.storyboard = storyboard;
+    existing.scenes = project.scenes;
+    existing.characterProfiles = project.characterProfiles;
+    existing.timeline = project.timeline;
+    existing.film = project.film;
+    existing.prompt = args.prompt;
+    const saved = await projectRepo.save(syncTimelineDuration(existing));
+    return { project: saved, storyboard, continuity };
+  }
+  const saved = await projectRepo.save(project);
+  return { project: saved, storyboard, continuity };
+}
+
+export async function cartoonFilmGetStoryboard(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  return { storyboard: project.storyboard ?? null };
+}
+
+export async function cartoonFilmAddScene(args: {
+  projectId: string;
+  title: string;
+  duration?: number;
+  environment?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene: ProjectDocument['scenes'][number] = {
+    id: createId('scene'),
+    title: args.title,
+    description: '',
+    duration: args.duration ?? 4,
+    environment: args.environment ? EnvironmentKindSchema.parse(args.environment) : 'jungle',
+    backgroundColor: '#87ceeb',
+    timeOfDay: 'day',
+    weather: 'clear',
+    characters: [],
+    props: [],
+    camera: {
+      type: 'perspective',
+      position: { x: 8, y: 6, z: 12 },
+      lookAt: { x: 0, y: 1, z: 0 },
+      fov: 45,
+      near: 0.1,
+      far: 500,
+      keyframes: [],
+    },
+    shots: [],
+    lighting: {
+      ambient: { color: '#88aacc', intensity: 0.5 },
+      lights: [],
+      shadows: true,
+    },
+    transitionIn: 'cut',
+    transitionOut: 'cut',
+    transitionInEffect: { type: 'cut', duration: 0, easing: 'easeInOut' },
+    transitionOutEffect: { type: 'cut', duration: 0, easing: 'easeInOut' },
+    audioTrackIds: [],
+    subtitleIds: [],
+  };
+  project.scenes.push(scene);
+  return { project: await projectRepo.save(syncTimelineDuration(project)), scene };
+}
+
+export async function cartoonFilmUpdateScene(args: {
+  projectId: string;
+  sceneId: string;
+  title?: string;
+  description?: string;
+  duration?: number;
+  environment?: string;
+  transitionOut?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  if (args.title) scene.title = args.title;
+  if (args.description !== undefined) scene.description = args.description;
+  if (args.duration) scene.duration = args.duration;
+  if (args.environment) scene.environment = EnvironmentKindSchema.parse(args.environment);
+  if (args.transitionOut) {
+    const type = TransitionSchema.parse(args.transitionOut);
+    scene.transitionOut = type;
+    scene.transitionOutEffect = {
+      type,
+      duration: type === 'cut' ? 0 : 0.5,
+      easing: 'easeInOut',
+    };
+  }
+  return { project: await projectRepo.save(syncTimelineDuration(project)), scene };
+}
+
+export async function cartoonFilmDeleteScene(args: { projectId: string; sceneId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  project.scenes = project.scenes.filter((s) => s.id !== args.sceneId);
+  return { project: await projectRepo.save(syncTimelineDuration(project)) };
+}
+
+export async function cartoonFilmReorderScenes(args: { projectId: string; sceneIds: string[] }) {
+  const project = await projectRepo.require(args.projectId);
+  const map = new Map(project.scenes.map((s) => [s.id, s]));
+  const next = args.sceneIds.map((id) => {
+    const scene = map.get(id);
+    if (!scene) throw new Error(`Unknown scene ${id}`);
+    return scene;
+  });
+  if (next.length !== project.scenes.length) {
+    throw new Error('sceneIds must include every scene exactly once');
+  }
+  project.scenes = next;
+  return { project: await projectRepo.save(syncTimelineDuration(project)) };
+}
+
+export async function cartoonFilmAddShot(args: {
+  projectId: string;
+  sceneId: string;
+  name?: string;
+  shotType?: string;
+  movement?: string;
+  start?: number;
+  duration?: number;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  const shot = FilmShotSchema.parse({
+    id: createId('shot'),
+    name: args.name ?? `Shot ${scene.shots.length + 1}`,
+    shotType: args.shotType ? CameraShotTypeSchema.parse(args.shotType) : 'medium',
+    movement: args.movement ? CameraMovementSchema.parse(args.movement) : 'static',
+    start: args.start ?? 0,
+    duration: args.duration ?? 2,
+  });
+  scene.shots.push(shot);
+  return { project: await projectRepo.save(project), shot };
+}
+
+export async function cartoonFilmUpdateShot(args: {
+  projectId: string;
+  sceneId: string;
+  shotId: string;
+  name?: string;
+  shotType?: string;
+  movement?: string;
+  start?: number;
+  duration?: number;
+  description?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  const shot = scene.shots.find((s) => s.id === args.shotId);
+  if (!shot) throw new Error('Shot not found');
+  if (args.name) shot.name = args.name;
+  if (args.description !== undefined) shot.description = args.description;
+  if (args.shotType) shot.shotType = CameraShotTypeSchema.parse(args.shotType);
+  if (args.movement) shot.movement = CameraMovementSchema.parse(args.movement);
+  if (args.start !== undefined) shot.start = args.start;
+  if (args.duration !== undefined) shot.duration = args.duration;
+  return { project: await projectRepo.save(project), shot };
+}
+
+export async function cartoonFilmReorderShots(args: {
+  projectId: string;
+  sceneId: string;
+  shotIds: string[];
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  const map = new Map(scene.shots.map((s) => [s.id, s]));
+  scene.shots = args.shotIds.map((id) => {
+    const shot = map.get(id);
+    if (!shot) throw new Error(`Unknown shot ${id}`);
+    return shot;
+  });
+  return { project: await projectRepo.save(project) };
+}
+
+export async function cartoonFilmSetCamera(args: {
+  projectId: string;
+  sceneId: string;
+  shotId: string;
+  shotType?: string;
+  movement?: string;
+  characterFocusId?: string;
+}) {
+  return cartoonFilmUpdateShot({
+    projectId: args.projectId,
+    sceneId: args.sceneId,
+    shotId: args.shotId,
+    shotType: args.shotType,
+    movement: args.movement,
+    description: args.characterFocusId ? `Focus ${args.characterFocusId}` : undefined,
+  }).then(async (result) => {
+    if (args.characterFocusId) {
+      const project = await projectRepo.require(args.projectId);
+      const scene = project.scenes.find((s) => s.id === args.sceneId);
+      const shot = scene?.shots.find((s) => s.id === args.shotId);
+      if (shot) {
+        shot.characterFocusId = args.characterFocusId;
+        await projectRepo.save(project);
+      }
+    }
+    return result;
+  });
+}
+
+export async function cartoonFilmSetTransition(args: {
+  projectId: string;
+  sceneId: string;
+  side: 'in' | 'out';
+  type: string;
+  duration?: number;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  const scene = project.scenes.find((s) => s.id === args.sceneId);
+  if (!scene) throw new Error('Scene not found');
+  const type = TransitionSchema.parse(args.type);
+  const effect = {
+    type,
+    duration: args.duration ?? (type === 'cut' ? 0 : 0.5),
+    easing: 'easeInOut' as const,
+  };
+  if (args.side === 'in') {
+    scene.transitionIn = type;
+    scene.transitionInEffect = effect;
+  } else {
+    scene.transitionOut = type;
+    scene.transitionOutEffect = effect;
+  }
+  return { project: await projectRepo.save(project), effect };
+}
+
+export async function cartoonFilmValidateContinuity(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  const report = validateFilmContinuity(project);
+  if (project.film) {
+    project.film.continuityCheckedAt = report.checkedAt;
+    await projectRepo.save(project);
+  }
+  return { continuity: report };
+}
+
+export async function cartoonFilmPreview(args: { projectId: string }) {
+  const project = await projectRepo.require(args.projectId);
+  return {
+    projectId: project.metadata.id,
+    duration: totalFilmDuration(project),
+    fps: project.film?.fps ?? project.timeline.fps,
+    scenes: project.scenes.map((s) => ({
+      id: s.id,
+      title: s.title,
+      duration: s.duration,
+      shotCount: s.shots.length,
+      transitionOut: s.transitionOutEffect ?? { type: s.transitionOut, duration: 0 },
+    })),
+    continuity: validateFilmContinuity(project),
+  };
+}
+
+export async function cartoonFilmRender(args: {
+  projectId: string;
+  preset?: 'preview' | 'standard' | 'fullHd' | 'ultraHd';
+  format?: 'mp4' | 'webm' | 'pngSequence';
+  sceneId?: string;
+  idempotencyKey?: string;
+}) {
+  const project = await projectRepo.require(args.projectId);
+  if (args.sceneId) {
+    const scene = project.scenes.find((s) => s.id === args.sceneId);
+    if (!scene) throw new Error('Scene not found');
+  }
+  const job = await renderService.createJob({
+    projectId: args.projectId,
+    sceneId: args.sceneId,
+    preset: args.preset ?? 'preview',
+    format: args.format ?? 'mp4',
+    idempotencyKey: args.idempotencyKey,
+  });
+  return { job };
 }

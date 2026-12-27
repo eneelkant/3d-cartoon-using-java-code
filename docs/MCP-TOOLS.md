@@ -1,6 +1,6 @@
 # MCP Tools, Resources, Prompts
 
-## Tools (45)
+## Tools (80)
 
 ### Project management
 
@@ -38,20 +38,29 @@
 
 `cartoon_character_create`, `cartoon_character_list`, `cartoon_character_get`, `cartoon_character_update`, `cartoon_character_duplicate`, `cartoon_character_delete`, `cartoon_character_customize`, `cartoon_character_set_expression`, `cartoon_character_set_proportions`, `cartoon_character_import`, `cartoon_character_export`, `cartoon_character_preview`, `cartoon_character_assign_animation`, `cartoon_character_list_animations`, `cartoon_character_get_animation`, `cartoon_character_add_to_scene`
 
+### Film Director (P003)
+
+`cartoon_film_create`, `cartoon_film_get`, `cartoon_film_list`, `cartoon_film_update`, `cartoon_film_delete`, `cartoon_film_generate_storyboard`, `cartoon_film_get_storyboard`, `cartoon_film_add_scene`, `cartoon_film_update_scene`, `cartoon_film_delete_scene`, `cartoon_film_reorder_scenes`, `cartoon_film_add_shot`, `cartoon_film_update_shot`, `cartoon_film_reorder_shots`, `cartoon_film_set_camera`, `cartoon_film_set_transition`, `cartoon_film_validate_continuity`, `cartoon_film_preview`, `cartoon_film_render`
+
 ## Resources
 
-| URI                                         | Description               |
-| ------------------------------------------- | ------------------------- |
-| `cartoon://projects`                        | Project list              |
-| `cartoon://projects/{projectId}`            | Project document          |
-| `cartoon://projects/{projectId}/storyboard` | Storyboard                |
-| `cartoon://projects/{projectId}/scenes`     | Scene summaries           |
-| `cartoon://characters`                      | Character kinds           |
-| `cartoon://characters/{characterId}`        | Default appearance        |
-| `cartoon://render-jobs/{jobId}`             | Job status                |
-| `cartoon://system/capabilities`             | Server capability summary |
-| `cartoon://system/health`                   | Health + metrics          |
+| URI                                                           | Description               |
+| ------------------------------------------------------------- | ------------------------- |
+| `cartoon://projects`                                          | Project list              |
+| `cartoon://projects/{projectId}`                              | Project document          |
+| `cartoon://projects/{projectId}/storyboard`                   | Storyboard                |
+| `cartoon://projects/{projectId}/scenes`                       | Scene summaries           |
+| `cartoon://characters`                                        | Character kinds           |
+| `cartoon://characters/{characterId}`                          | Default appearance        |
+| `cartoon://films`                                             | Film Director projects    |
+| `cartoon://films/{projectId}`                                 | Film document             |
+| `cartoon://films/{projectId}/storyboard`                      | Film storyboard           |
+| `cartoon://films/{projectId}/scenes/{sceneId}`                | Film scene                |
+| `cartoon://films/{projectId}/scenes/{sceneId}/shots/{shotId}` | Shot                      |
+| `cartoon://render-jobs/{jobId}`                               | Job status                |
+| `cartoon://system/capabilities`                               | Server capability summary |
+| `cartoon://system/health`                                     | Health + metrics          |
 
-## Prompts (9)
+## Prompts (18)
 
-`cartoon_create_short_film`, `cartoon_create_kids_animation`, `cartoon_create_funny_animal_scene`, `cartoon_create_product_animation`, `cartoon_create_cinematic_scene`, `cartoon_create_character_animation`, `cartoon_create_storyboard`, `cartoon_review_animation`, `cartoon_optimize_render`
+Includes P001/P002 prompts plus: `cartoon_create_film_from_story`, `cartoon_generate_cinematic_storyboard`, `cartoon_improve_camera_directions`, `cartoon_review_scene_continuity`, `cartoon_optimize_film_duration`, `cartoon_prepare_film_for_rendering`

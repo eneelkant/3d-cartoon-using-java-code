@@ -16,8 +16,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@cartoon/animation-engine": "workspace:*",
     "@cartoon/project-core": "workspace:*",
-    "@cartoon/shared-types": "workspace:*"
+    "@cartoon/shared-types": "workspace:*",
+    "@cartoon/timeline-engine": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

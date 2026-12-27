@@ -2,6 +2,7 @@ import { CartoonScene } from '@cartoon/animation-engine';
 import { createCharacter } from '@cartoon/character-engine';
 import { buildEnvironment, buildProp } from '@cartoon/scene-engine';
 import type { ProjectDocument, SceneConfig } from '@cartoon/shared-types';
+import { transitionOverlayOpacity } from '@cartoon/timeline-engine';
 
 declare global {
   interface Window {
@@ -12,7 +13,10 @@ declare global {
   }
 }
 
-function sceneAtTime(project: ProjectDocument, time: number): { scene: SceneConfig; local: number } {
+function sceneAtTime(
+  project: ProjectDocument,
+  time: number,
+): { scene: SceneConfig; local: number } {
   let acc = 0;
   for (const scene of project.scenes) {
     if (time < acc + scene.duration) {
@@ -37,6 +41,16 @@ function main(): void {
   let cartoon: CartoonScene | null = null;
   let characters: ReturnType<typeof createCharacter>[] = [];
   let bridges: { update: (t: number) => void }[] = [];
+
+  const overlay = document.createElement('div');
+  overlay.id = 'transition-overlay';
+  overlay.style.cssText =
+    'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;';
+  const parent = canvas.parentElement;
+  if (parent) {
+    parent.style.position = parent.style.position || 'relative';
+    parent.appendChild(overlay);
+  }
 
   const mountScene = (scene: SceneConfig) => {
     cartoon?.dispose();
@@ -72,6 +86,7 @@ function main(): void {
     for (const bridge of bridges) bridge.update(local);
     cartoon!.update(local);
     cartoon!.render();
+    overlay.style.opacity = String(transitionOverlayOpacity(project, time));
   };
 
   const first = project.scenes[0];

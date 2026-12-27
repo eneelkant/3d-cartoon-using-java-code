@@ -9,14 +9,15 @@ Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/
 ## Features
 
 - Natural-language → storyboard → multi-scene project
+- **Film Director** workspace: templates, scene/shot editing, cinematic cameras, continuity checks, timeline playback with renderable transitions
 - Procedural cartoon characters + **Character Studio** (library identity, proportions, expressions, animation preview, GLB import/export)
 - Character presets including elephant, monkey, bear, giraffe, gorilla, and human variants
-- Environments, style presets, camera keyframes, lighting, fog, soft shadows
-- Interactive studio: viewport, timeline, scene/character editors, undo/redo, save/export
+- Environments (jungle, beach, village, indoor, …), style presets, camera keyframes, lighting, fog, soft shadows
+- Interactive studio: viewport, timeline, scene/character/film editors, undo/redo, save/export
 - Local deterministic rendering via Playwright + FFmpeg (MP4 / WebM / PNG)
 - Procedural audio bed + subtitle cues
 - Agent Skill + Cursor / Claude / Codex / Gemini docs
-- Optional MCP server for structured tools
+- Production MCP server (`cartoon_*` project, character, and film tools)
 - Vitest + Playwright CI
 
 ## Architecture

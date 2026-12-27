@@ -40,6 +40,13 @@ export function Dashboard() {
         >
           Character Studio
         </button>
+        <button
+          className="rounded-lg border border-[var(--border)] px-5 py-3 font-semibold"
+          onClick={() => setView('director')}
+          type="button"
+        >
+          Film Director
+        </button>
       </div>
       <p className="text-sm text-[var(--muted)]">{status}</p>
       <div>

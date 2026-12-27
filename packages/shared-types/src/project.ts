@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AudioProjectSchema } from './audio.js';
 import { CharacterProfileSchema } from './character.js';
+import { FilmSettingsSchema } from './film.js';
 import { SceneConfigSchema } from './scene.js';
 import { StoryboardDocumentSchema } from './storyboard.js';
 import { StylePresetIdSchema } from './style.js';
@@ -23,12 +24,14 @@ export const ProjectDocumentSchema = z.object({
   metadata: ProjectMetadataSchema,
   prompt: z.string().default(''),
   style: StylePresetIdSchema.default('classicCartoon'),
+  film: FilmSettingsSchema.optional(),
   storyboard: StoryboardDocumentSchema.optional(),
   scenes: z.array(SceneConfigSchema).default([]),
   characterProfiles: z.array(CharacterProfileSchema).default([]),
   timeline: TimelineSchema.default({}),
   audio: AudioProjectSchema.default({}),
   selectedSceneId: z.string().optional(),
+  selectedShotId: z.string().optional(),
 });
 export type ProjectDocument = z.infer<typeof ProjectDocumentSchema>;
 

@@ -254,9 +254,7 @@ export class DeterministicMockDirector implements Director {
               duration: 4,
             },
           ],
-          camera: [
-            { shot: 'wide', description: 'Establishing shot', start: 0, duration: 4 },
-          ],
+          camera: [{ shot: 'wide', description: 'Establishing shot', start: 0, duration: 4 }],
           transitionIn: 'fade',
           transitionOut: 'cut',
         },
@@ -277,9 +275,7 @@ export class DeterministicMockDirector implements Director {
               duration: 4,
             },
           ],
-          camera: [
-            { shot: 'orbit', description: 'Orbit celebration', start: 0, duration: 4 },
-          ],
+          camera: [{ shot: 'orbit', description: 'Orbit celebration', start: 0, duration: 4 }],
           transitionIn: 'cut',
           transitionOut: 'fade',
         },

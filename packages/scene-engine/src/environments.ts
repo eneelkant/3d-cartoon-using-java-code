@@ -163,6 +163,53 @@ export function buildEnvironment(
       root.add(peak);
       break;
     }
+    case 'grassland': {
+      root.add(ground('#65a30d', 80));
+      for (let i = 0; i < 6; i += 1) {
+        root.add(tree(-14 + i * 5, -10, 0.6 + (i % 2) * 0.2));
+      }
+      break;
+    }
+    case 'beach': {
+      root.add(ground('#f5d78e', 90));
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(90, 40),
+        new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.3 }),
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(0, 0.05, -20);
+      root.add(water);
+      break;
+    }
+    case 'village': {
+      root.add(ground('#a3a3a3', 70));
+      for (let i = 0; i < 6; i += 1) {
+        const house = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 1.8, 2),
+          new THREE.MeshToonMaterial({ color: i % 2 ? '#fbbf24' : '#f87171' }),
+        );
+        house.position.set(-8 + i * 3.2, 0.9, -6);
+        house.castShadow = true;
+        root.add(house);
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(1.8, 1.2, 4),
+          new THREE.MeshStandardMaterial({ color: '#7c2d12' }),
+        );
+        roof.position.set(-8 + i * 3.2, 2.4, -6);
+        root.add(roof);
+      }
+      break;
+    }
+    case 'indoor': {
+      root.add(ground('#d6d3d1', 30));
+      const wall = new THREE.Mesh(
+        new THREE.PlaneGeometry(28, 12),
+        new THREE.MeshStandardMaterial({ color: '#fef3c7' }),
+      );
+      wall.position.set(0, 6, -8);
+      root.add(wall);
+      break;
+    }
     default:
       root.add(ground(style.palette.background));
   }

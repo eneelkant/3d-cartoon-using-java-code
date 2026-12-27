@@ -183,6 +183,92 @@ export function registerResources(server: McpServer): void {
   );
 
   server.registerResource(
+    'films',
+    'cartoon://films',
+    {
+      title: 'Films',
+      description: 'Film Director projects',
+      mimeType: 'application/json',
+    },
+    async (uri) => {
+      const projects = await projectRepo.list();
+      return textContents(
+        uri.href,
+        projects
+          .filter((p) => p.film || p.metadata.tags?.includes('film-director'))
+          .map((p) => ({
+            id: p.metadata.id,
+            name: p.metadata.name,
+            genre: p.film?.genre,
+            sceneCount: p.scenes.length,
+            duration: p.timeline.duration,
+          })),
+      );
+    },
+  );
+
+  server.registerResource(
+    'film',
+    new ResourceTemplate('cartoon://films/{projectId}', { list: undefined }),
+    {
+      title: 'Film',
+      description: 'Single film project document',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      return textContents(uri.href, project);
+    },
+  );
+
+  server.registerResource(
+    'film-storyboard',
+    new ResourceTemplate('cartoon://films/{projectId}/storyboard', { list: undefined }),
+    {
+      title: 'Film storyboard',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      return textContents(uri.href, project.storyboard ?? null);
+    },
+  );
+
+  server.registerResource(
+    'film-scene',
+    new ResourceTemplate('cartoon://films/{projectId}/scenes/{sceneId}', { list: undefined }),
+    {
+      title: 'Film scene',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      const scene = project.scenes.find((s) => s.id === String(vars.sceneId));
+      if (!scene) throw new Error('Scene not found');
+      return textContents(uri.href, scene);
+    },
+  );
+
+  server.registerResource(
+    'film-shot',
+    new ResourceTemplate('cartoon://films/{projectId}/scenes/{sceneId}/shots/{shotId}', {
+      list: undefined,
+    }),
+    {
+      title: 'Film shot',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const project = await projectRepo.require(String(vars.projectId));
+      const scene = project.scenes.find((s) => s.id === String(vars.sceneId));
+      if (!scene) throw new Error('Scene not found');
+      const shot = scene.shots.find((s) => s.id === String(vars.shotId));
+      if (!shot) throw new Error('Shot not found');
+      return textContents(uri.href, shot);
+    },
+  );
+
+  server.registerResource(
     'system-capabilities',
     'cartoon://system/capabilities',
     {
@@ -219,5 +305,5 @@ export function registerResources(server: McpServer): void {
   );
 }
 
-export const RESOURCE_STATIC_COUNT = 4;
-export const RESOURCE_TEMPLATE_COUNT = 5;
+export const RESOURCE_STATIC_COUNT = 5;
+export const RESOURCE_TEMPLATE_COUNT = 9;

@@ -818,6 +818,236 @@ export function registerTools(server: McpServer): void {
     async (args) =>
       runTool('cartoon_character_add_to_scene', () => h.cartoonCharacterAddToScene(args)),
   );
+
+  // —— P003 Film Director ——
+  server.registerTool(
+    'cartoon_film_create',
+    {
+      description: 'Create a film project from a natural-language story (deterministic director)',
+      inputSchema: {
+        prompt: z.string().min(1),
+        title: z.string().optional(),
+        genre: z.string().optional(),
+        targetDuration: z.number().positive().optional(),
+        templateId: z.string().optional(),
+        style: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_create', () => h.cartoonFilmCreate(args)),
+  );
+  server.registerTool(
+    'cartoon_film_get',
+    {
+      description: 'Get a film project with continuity report',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_film_get', () => h.cartoonFilmGet(args)),
+  );
+  server.registerTool(
+    'cartoon_film_list',
+    { description: 'List film-director projects', inputSchema: {} },
+    async () => runTool('cartoon_film_list', () => h.cartoonFilmList()),
+  );
+  server.registerTool(
+    'cartoon_film_update',
+    {
+      description: 'Update film metadata',
+      inputSchema: {
+        projectId: z.string().min(1),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        genre: z.string().optional(),
+        targetDuration: z.number().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_update', () => h.cartoonFilmUpdate(args)),
+  );
+  server.registerTool(
+    'cartoon_film_delete',
+    {
+      description: 'Delete a film project',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_film_delete', () => h.cartoonFilmDelete(args)),
+  );
+  server.registerTool(
+    'cartoon_film_generate_storyboard',
+    {
+      description: 'Generate or regenerate a cinematic storyboard for a film',
+      inputSchema: {
+        prompt: z.string().min(1),
+        projectId: z.string().optional(),
+        title: z.string().optional(),
+        genre: z.string().optional(),
+        targetDuration: z.number().positive().optional(),
+        templateId: z.string().optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_film_generate_storyboard', () => h.cartoonFilmGenerateStoryboard(args)),
+  );
+  server.registerTool(
+    'cartoon_film_get_storyboard',
+    {
+      description: 'Get storyboard for a film project',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_film_get_storyboard', () => h.cartoonFilmGetStoryboard(args)),
+  );
+  server.registerTool(
+    'cartoon_film_add_scene',
+    {
+      description: 'Add a scene to a film',
+      inputSchema: {
+        projectId: z.string().min(1),
+        title: z.string().min(1),
+        duration: z.number().positive().optional(),
+        environment: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_add_scene', () => h.cartoonFilmAddScene(args)),
+  );
+  server.registerTool(
+    'cartoon_film_update_scene',
+    {
+      description: 'Update film scene properties',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        duration: z.number().positive().optional(),
+        environment: z.string().optional(),
+        transitionOut: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_update_scene', () => h.cartoonFilmUpdateScene(args)),
+  );
+  server.registerTool(
+    'cartoon_film_delete_scene',
+    {
+      description: 'Delete a scene from a film',
+      inputSchema: { projectId: z.string().min(1), sceneId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_film_delete_scene', () => h.cartoonFilmDeleteScene(args)),
+  );
+  server.registerTool(
+    'cartoon_film_reorder_scenes',
+    {
+      description: 'Reorder film scenes',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneIds: z.array(z.string().min(1)).min(1),
+      },
+    },
+    async (args) => runTool('cartoon_film_reorder_scenes', () => h.cartoonFilmReorderScenes(args)),
+  );
+  server.registerTool(
+    'cartoon_film_add_shot',
+    {
+      description: 'Add a cinematic shot to a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        name: z.string().optional(),
+        shotType: z.string().optional(),
+        movement: z.string().optional(),
+        start: z.number().nonnegative().optional(),
+        duration: z.number().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_add_shot', () => h.cartoonFilmAddShot(args)),
+  );
+  server.registerTool(
+    'cartoon_film_update_shot',
+    {
+      description: 'Update a shot',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        shotId: z.string().min(1),
+        name: z.string().optional(),
+        description: z.string().optional(),
+        shotType: z.string().optional(),
+        movement: z.string().optional(),
+        start: z.number().nonnegative().optional(),
+        duration: z.number().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_update_shot', () => h.cartoonFilmUpdateShot(args)),
+  );
+  server.registerTool(
+    'cartoon_film_reorder_shots',
+    {
+      description: 'Reorder shots in a scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        shotIds: z.array(z.string().min(1)).min(1),
+      },
+    },
+    async (args) => runTool('cartoon_film_reorder_shots', () => h.cartoonFilmReorderShots(args)),
+  );
+  server.registerTool(
+    'cartoon_film_set_camera',
+    {
+      description: 'Set camera shot type/movement/focus on a shot',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        shotId: z.string().min(1),
+        shotType: z.string().optional(),
+        movement: z.string().optional(),
+        characterFocusId: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_set_camera', () => h.cartoonFilmSetCamera(args)),
+  );
+  server.registerTool(
+    'cartoon_film_set_transition',
+    {
+      description: 'Configure scene entry/exit transition (included in render overlay)',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().min(1),
+        side: z.enum(['in', 'out']),
+        type: z.string().min(1),
+        duration: z.number().nonnegative().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_set_transition', () => h.cartoonFilmSetTransition(args)),
+  );
+  server.registerTool(
+    'cartoon_film_validate_continuity',
+    {
+      description: 'Validate character/environment/shot continuity for a film',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) =>
+      runTool('cartoon_film_validate_continuity', () => h.cartoonFilmValidateContinuity(args)),
+  );
+  server.registerTool(
+    'cartoon_film_preview',
+    {
+      description: 'Return film preview metadata (timing, scenes, continuity)',
+      inputSchema: { projectId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_film_preview', () => h.cartoonFilmPreview(args)),
+  );
+  server.registerTool(
+    'cartoon_film_render',
+    {
+      description: 'Queue a render job for the full film or a single scene',
+      inputSchema: {
+        projectId: z.string().min(1),
+        preset: Preset.optional(),
+        format: Format.optional(),
+        sceneId: z.string().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_film_render', () => h.cartoonFilmRender(args)),
+  );
 }
 
-export const TOOL_COUNT = 61;
+export const TOOL_COUNT = 80;
