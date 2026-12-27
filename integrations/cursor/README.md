@@ -1,37 +1,28 @@
 # Cursor integration
 
-## Status: Supported (tested in this repository)
+## Status: Supported (STDIO) — configuration validated against Cursor MCP docs format
 
-## Install skill
-
-Copy or link the skill into your Cursor skills path:
+## Skill
 
 ```bash
 mkdir -p ~/.cursor/skills
 ln -s "$(pwd)/skills/3d-cartoon-animator" ~/.cursor/skills/3d-cartoon-animator
 ```
 
-Project rules are in `.cursor/rules/3d-cartoon-animator.mdc`.
+## MCP (STDIO)
 
-## MCP (optional)
+Copy `integrations/cursor/mcp.json` into your Cursor MCP settings and replace `/absolute/path/to/3d-cartoon-using-java-code`.
 
-Add to Cursor MCP settings:
+Required env:
 
-```json
-{
-  "mcpServers": {
-    "3d-cartoon-animator-pro": {
-      "command": "pnpm",
-      "args": ["--filter", "@cartoon/mcp-server", "start"],
-      "cwd": "/absolute/path/to/3d-cartoon-using-java-code",
-      "env": {
-        "CARTOON_WORKSPACE": "/absolute/path/to/3d-cartoon-using-java-code"
-      }
-    }
-  }
-}
-```
+- `CARTOON_WORKSPACE` — project/render sandbox root
+- `CARTOON_REPO_ROOT` — monorepo root (for renderer CLI resolution)
 
-## Example
+## Example prompts
 
-> Use 3d-cartoon-animator: elephant and monkey jungle bridge comedy, then preview in the studio.
+- “Create a funny elephant and monkey jungle bridge comedy project, generate storyboard, then queue a preview render.”
+- “List tools and show cartoon://system/health.”
+
+## Troubleshooting
+
+See `docs/MCP-TROUBLESHOOTING.md`. Ensure `pnpm --filter @cartoon/mcp-server build` has been run.

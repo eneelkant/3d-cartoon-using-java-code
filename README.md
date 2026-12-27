@@ -81,10 +81,20 @@ Output lands in `render-output/elephant-monkey/film.mp4`.
 | Claude Code | Supported |
 | ChatGPT / Codex | Partially supported / Experimental (see notes) |
 | Gemini | Experimental |
-| MCP server | Supported |
+| MCP server | Production STDIO + Streamable HTTP (see docs/MCP.md) |
 
 Skill: [`skills/3d-cartoon-animator/SKILL.md`](skills/3d-cartoon-animator/SKILL.md)  
-Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md) · [`integrations/`](integrations/)
+Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md) · [`integrations/`](integrations/) · [`docs/MCP.md`](docs/MCP.md)
+
+### MCP quick start
+
+```bash
+pnpm --filter @cartoon/mcp-server build
+CARTOON_WORKSPACE="$(pwd)" CARTOON_REPO_ROOT="$(pwd)" pnpm mcp
+```
+
+Cursor/Claude configs: `integrations/cursor/mcp.json`, `integrations/claude/mcp.json`.  
+Remote HTTP: `pnpm --filter @cartoon/mcp-server start -- --http` with `CARTOON_MCP_API_TOKEN` set.
 
 ## Testing
 

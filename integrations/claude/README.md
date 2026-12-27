@@ -1,23 +1,26 @@
 # Claude Code integration
 
-## Status: Supported (skill format tested; Claude Code plugin marketplace not required)
+## Status: STDIO supported via mcp.json; remote HTTP where Claude product supports MCP HTTP
 
-## Install
+## Local STDIO
+
+Use `integrations/claude/mcp.json` (same shape as Claude Code MCP server entries — `command` / `args` / `env`). Replace absolute paths.
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R skills/3d-cartoon-animator ~/.claude/skills/
+pnpm --filter @cartoon/mcp-server build
 ```
 
-Optional plugin-style layout uses the same `SKILL.md`.
+## Remote Streamable HTTP (when supported by the client)
 
-## Usage
+1. Run `pnpm --filter @cartoon/mcp-server start -- --http` with `CARTOON_MCP_API_TOKEN` set behind HTTPS.
+2. Point the client at `https://your-host/mcp` with `Authorization: Bearer <token>`.
+3. Prefer stateless mode unless the client documents session headers.
 
-```
-Use 3d-cartoon-animator: create the elephant and monkey jungle adventure, review the storyboard, then render preview 480p.
-```
+## Tool examples
 
-## Notes
+- `cartoon_generate_storyboard` with a kids-animal prompt
+- `cartoon_render_film` then poll `cartoon_get_render_job`
 
-- Core generation uses the deterministic mock director without API keys.
-- Optional model adapters can replace the director; credentials stay server-side.
+## Limitations
+
+Remote MCP availability varies by Claude product surface. Prefer STDIO for local Claude Code unless remote MCP is documented for your build.
