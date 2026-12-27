@@ -1608,15 +1608,17 @@ export async function cartoonDialogueGenerateSpeech(args: {
   };
   project.audio.assets.push(asset);
   clip.audioAssetId = assetId;
-  clip.speechSource = 'tts';
+  clip.speechSource = result.provider === 'espeak' ? 'tts' : 'placeholder';
   clip.voiceProfileId = profile.id;
   clip.lipSync = generateApproximateLipSync(clip.text, clip.duration);
   await projectRepo.save(project);
   return {
     dialogue: clip,
     asset,
-    provider: 'espeak',
-    note: 'Real WAV via espeak-ng. Lip-sync remains approximate text-duration unless provider phonemes available.',
+    provider: result.provider,
+    note:
+      result.note ??
+      'Real WAV via espeak-ng. Lip-sync remains approximate text-duration unless provider phonemes available.',
   };
 }
 
