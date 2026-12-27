@@ -1,0 +1,35 @@
+{
+  "name": "@cartoon/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cartoon-animator-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@cartoon/agent-orchestrator": "workspace:*",
+    "@cartoon/project-core": "workspace:*",
+    "@cartoon/rendering-engine": "workspace:*",
+    "@cartoon/shared-types": "workspace:*",
+    "@cartoon/storyboard-engine": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.8.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  }
+}

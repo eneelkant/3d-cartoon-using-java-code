@@ -1,0 +1,22 @@
+import { useEffect } from 'react';
+import { Dashboard } from './pages/Dashboard';
+import { NewProject } from './pages/NewProject';
+import { StudioWorkspace } from './pages/StudioWorkspace';
+import { useStudioStore } from './store';
+
+export function App() {
+  const view = useStudioStore((s) => s.view);
+  const theme = useStudioStore((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  return (
+    <div className="h-full min-h-screen">
+      {view === 'dashboard' && <Dashboard />}
+      {view === 'new' && <NewProject />}
+      {view === 'studio' && <StudioWorkspace />}
+    </div>
+  );
+}

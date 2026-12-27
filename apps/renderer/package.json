@@ -1,0 +1,32 @@
+{
+  "name": "@cartoon/renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cartoon-render": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build --config vite.render.config.ts && node ./scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@cartoon/animation-engine": "workspace:*",
+    "@cartoon/audio-engine": "workspace:*",
+    "@cartoon/character-engine": "workspace:*",
+    "@cartoon/project-core": "workspace:*",
+    "@cartoon/rendering-engine": "workspace:*",
+    "@cartoon/scene-engine": "workspace:*",
+    "@cartoon/shared-types": "workspace:*",
+    "@cartoon/storyboard-engine": "workspace:*",
+    "@cartoon/timeline-engine": "workspace:*",
+    "playwright": "^1.51.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

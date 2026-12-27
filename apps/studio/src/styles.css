@@ -1,0 +1,84 @@
+@import '@fontsource/syne/700.css';
+@import '@fontsource/syne/800.css';
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/700.css';
+@import 'tailwindcss';
+
+:root {
+  --bg: #0b1214;
+  --bg-elevated: #121c1f;
+  --bg-panel: #162226;
+  --border: #243338;
+  --text: #e8f1f2;
+  --muted: #8aa0a6;
+  --accent: #1f9e8a;
+  --accent-2: #f0a202;
+  --danger: #e4572e;
+  --ok: #3bb273;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f3f7f6;
+  --bg-elevated: #ffffff;
+  --bg-panel: #eef5f3;
+  --border: #d5e2df;
+  --text: #122024;
+  --muted: #5b7177;
+  --accent: #0f766e;
+  --accent-2: #c27803;
+  --danger: #c2410c;
+  --ok: #15803d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(31, 158, 138, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(240, 162, 2, 0.12), transparent 50%),
+    var(--bg);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+.brand {
+  font-family: var(--font-display);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}

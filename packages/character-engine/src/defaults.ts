@@ -1,0 +1,81 @@
+import type { CharacterAppearance, CharacterKind } from '@cartoon/shared-types';
+
+export const DEFAULT_APPEARANCES: Record<CharacterKind, CharacterAppearance> = {
+  elephant: {
+    primaryColor: '#9aa3b2',
+    secondaryColor: '#6d7585',
+    accentColor: '#f5f0e6',
+    eyeColor: '#1a1a1a',
+    scale: 1.2,
+  },
+  monkey: {
+    primaryColor: '#8b5a2b',
+    secondaryColor: '#c48a5a',
+    accentColor: '#f2c9a0',
+    eyeColor: '#221100',
+    scale: 0.7,
+  },
+  lion: {
+    primaryColor: '#d4a017',
+    secondaryColor: '#8b5a00',
+    accentColor: '#ffe6a0',
+    eyeColor: '#222200',
+    scale: 1,
+  },
+  tiger: {
+    primaryColor: '#e07020',
+    secondaryColor: '#1a1a1a',
+    accentColor: '#fff5e6',
+    eyeColor: '#111111',
+    scale: 1,
+  },
+  dog: {
+    primaryColor: '#c4a484',
+    secondaryColor: '#8b6914',
+    accentColor: '#ffffff',
+    eyeColor: '#222222',
+    scale: 0.75,
+  },
+  cat: {
+    primaryColor: '#f0a060',
+    secondaryColor: '#ffffff',
+    accentColor: '#333333',
+    eyeColor: '#226622',
+    scale: 0.6,
+  },
+  rabbit: {
+    primaryColor: '#f5f5f5',
+    secondaryColor: '#f7c0d0',
+    accentColor: '#333333',
+    eyeColor: '#442222',
+    scale: 0.55,
+  },
+  bird: {
+    primaryColor: '#3aa6ff',
+    secondaryColor: '#ffdd55',
+    accentColor: '#ff6644',
+    eyeColor: '#111111',
+    scale: 0.45,
+  },
+  human: {
+    primaryColor: '#f1c27d',
+    secondaryColor: '#3b82f6',
+    accentColor: '#1f2937',
+    eyeColor: '#222222',
+    scale: 1,
+  },
+  robot: {
+    primaryColor: '#94a3b8',
+    secondaryColor: '#38bdf8',
+    accentColor: '#0f172a',
+    eyeColor: '#22d3ee',
+    scale: 1,
+  },
+  fantasy: {
+    primaryColor: '#a78bfa',
+    secondaryColor: '#34d399',
+    accentColor: '#f472b6',
+    eyeColor: '#312e81',
+    scale: 1.1,
+  },
+};

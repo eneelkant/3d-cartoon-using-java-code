@@ -1,0 +1,39 @@
+{
+  "name": "@cartoon/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@cartoon/agent-orchestrator": "workspace:*",
+    "@cartoon/animation-engine": "workspace:*",
+    "@cartoon/audio-engine": "workspace:*",
+    "@cartoon/character-engine": "workspace:*",
+    "@cartoon/project-core": "workspace:*",
+    "@cartoon/scene-engine": "workspace:*",
+    "@cartoon/shared-types": "workspace:*",
+    "@cartoon/storyboard-engine": "workspace:*",
+    "@cartoon/timeline-engine": "workspace:*",
+    "@fontsource/dm-sans": "^5.2.5",
+    "@fontsource/syne": "^5.2.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.174.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.14",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

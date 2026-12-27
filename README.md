@@ -1,0 +1,130 @@
+# 3D Cartoon Animator Pro
+
+**From a simple prompt to a complete animated cartoon film.**
+
+Professional AI-assisted **3D cartoon animation** studio. You describe a story in natural language; the platform builds a structured storyboard, procedural Three.js characters and environments, multi-scene timelines, and a locally rendered video — without paid AI video-generation services.
+
+Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/3d-cartoon-using-java-code)
+
+## Features
+
+- Natural-language → storyboard → multi-scene project
+- Procedural cartoon characters (elephant, monkey, lion, tiger, dog, cat, rabbit, bird, human, robot, fantasy)
+- Environments, style presets, camera keyframes, lighting, fog, soft shadows
+- Interactive studio: viewport, timeline, scene/character editors, undo/redo, save/export
+- Local deterministic rendering via Playwright + FFmpeg (MP4 / WebM / PNG)
+- Procedural audio bed + subtitle cues
+- Agent Skill + Cursor / Claude / Codex / Gemini docs
+- Optional MCP server for structured tools
+- Vitest + Playwright CI
+
+## Architecture
+
+```text
+apps/studio          React + Vite creative studio
+apps/renderer        Headless frame capture + FFmpeg encode
+apps/api             Hono project/storyboard API
+packages/*           Engines, schemas, MCP, orchestration
+skills/3d-cartoon-animator   Portable Agent Skill
+```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Prerequisites
+
+- Node.js 22+
+- pnpm 10+
+- FFmpeg
+- Chromium/Chrome (Playwright)
+
+## Install
+
+```bash
+pnpm install
+pnpm build
+```
+
+## Quick start
+
+```bash
+pnpm dev
+```
+
+Open the studio → **Open Elephant & Monkey demo** → **Play**.
+
+First animation tutorial: the demo prompt creates four jungle scenes (approach, bridge crossing, collapse, monkey laugh).
+
+### Screenshots
+
+![Studio dashboard](docs/media/dashboard.png)
+
+![Elephant and Monkey studio viewport](docs/media/studio-viewport.png)
+
+## Render the demo film
+
+```bash
+pnpm --filter @cartoon/renderer build
+pnpm render:example
+```
+
+Output lands in `render-output/elephant-monkey/film.mp4`.
+
+## Example prompt
+
+> Create a funny 3D cartoon animation of an elephant and a monkey in a jungle. The elephant crosses a wooden bridge, the bridge breaks, the elephant falls into the river and the monkey laughs. Add cinematic camera movements, funny facial expressions, colorful lighting and sound effects.
+
+## Agent integrations
+
+| Integration | Status |
+|---|---|
+| Cursor | Supported |
+| Claude Code | Supported |
+| ChatGPT / Codex | Partially supported / Experimental (see notes) |
+| Gemini | Experimental |
+| MCP server | Supported |
+
+Skill: [`skills/3d-cartoon-animator/SKILL.md`](skills/3d-cartoon-animator/SKILL.md)  
+Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md) · [`integrations/`](integrations/)
+
+## Testing
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test:unit
+pnpm test:integration
+pnpm test:e2e
+pnpm build
+```
+
+## Security
+
+See [SECURITY.md](SECURITY.md) and [docs/SECURITY.md](docs/SECURITY.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Neelkant Ekbote.
+
+Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## Documentation
+
+- [Installation](docs/INSTALLATION.md)
+- [Quick start](docs/QUICKSTART.md)
+- [Development](docs/DEVELOPMENT.md)
+- [Rendering](docs/RENDERING.md)
+- [Storyboard](docs/STORYBOARD.md)
+- [Characters](docs/CHARACTER-SYSTEM.md)
+- [Audio](docs/AUDIO.md)
+- [MCP](docs/MCP.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+
+## Known limitations
+
+- Facial performance is procedural (eyes/mouth), not full facial mocap or lip sync
+- MCP render tools return a local CLI plan; encoding runs on the renderer host
+- ChatGPT web and Gemini skill loading vary by product — see integration READMEs
+- Ultra HD depends on machine GPU/CPU capacity
