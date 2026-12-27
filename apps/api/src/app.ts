@@ -61,7 +61,8 @@ export async function createApiApp(options: CreateApiOptions = {}) {
     if (subject) c.set('subject', subject);
     await next();
     if (c.res.status < 500) {
-      void usage.record({
+      // Background metering: never unhandled; drain via usage.flush()/close() on shutdown/tests.
+      usage.recordBackground({
         metric: 'api_request',
         amount: 1,
         userId: subject?.userId,
