@@ -1,81 +1,180 @@
-import type { CharacterAppearance, CharacterKind } from '@cartoon/shared-types';
+import {
+  CharacterAppearanceSchema,
+  type CharacterAppearance,
+  type CharacterKind,
+} from '@cartoon/shared-types';
+
+function appearance(partial: Record<string, unknown>): CharacterAppearance {
+  return CharacterAppearanceSchema.parse(partial);
+}
 
 export const DEFAULT_APPEARANCES: Record<CharacterKind, CharacterAppearance> = {
-  elephant: {
+  elephant: appearance({
     primaryColor: '#9aa3b2',
     secondaryColor: '#6d7585',
     accentColor: '#f5f0e6',
-    eyeColor: '#1a1a1a',
+    eyeColor: '#5c3317',
     scale: 1.2,
-  },
-  monkey: {
+    proportions: {
+      height: 1,
+      headSize: 1,
+      bodyWidth: 1.15,
+      armLength: 1,
+      legLength: 1,
+      eyeSize: 1.2,
+      earSize: 1.4,
+      tailSize: 0,
+    },
+  }),
+  monkey: appearance({
     primaryColor: '#8b5a2b',
     secondaryColor: '#c48a5a',
     accentColor: '#f2c9a0',
     eyeColor: '#221100',
     scale: 0.7,
-  },
-  lion: {
+    proportions: {
+      height: 1,
+      headSize: 1.1,
+      bodyWidth: 0.9,
+      armLength: 1.2,
+      legLength: 1,
+      eyeSize: 1,
+      earSize: 1,
+      tailSize: 1.2,
+    },
+    facial: { defaultExpression: 'curious' },
+  }),
+  lion: appearance({
     primaryColor: '#d4a017',
     secondaryColor: '#8b5a00',
     accentColor: '#ffe6a0',
     eyeColor: '#222200',
-    scale: 1,
-  },
-  tiger: {
+  }),
+  tiger: appearance({
     primaryColor: '#e07020',
     secondaryColor: '#1a1a1a',
     accentColor: '#fff5e6',
     eyeColor: '#111111',
-    scale: 1,
-  },
-  dog: {
-    primaryColor: '#c4a484',
-    secondaryColor: '#8b6914',
-    accentColor: '#ffffff',
-    eyeColor: '#222222',
-    scale: 0.75,
-  },
-  cat: {
-    primaryColor: '#f0a060',
-    secondaryColor: '#ffffff',
-    accentColor: '#333333',
-    eyeColor: '#226622',
-    scale: 0.6,
-  },
-  rabbit: {
+  }),
+  bear: appearance({
+    primaryColor: '#6b4423',
+    secondaryColor: '#3e2723',
+    accentColor: '#d7ccc8',
+    eyeColor: '#1a1a1a',
+    scale: 1.15,
+    proportions: {
+      height: 1.05,
+      headSize: 1.1,
+      bodyWidth: 1.25,
+      armLength: 1,
+      legLength: 0.95,
+      eyeSize: 1,
+      earSize: 0.9,
+      tailSize: 0.3,
+    },
+  }),
+  rabbit: appearance({
     primaryColor: '#f5f5f5',
     secondaryColor: '#f7c0d0',
     accentColor: '#333333',
     eyeColor: '#442222',
     scale: 0.55,
-  },
-  bird: {
+    proportions: {
+      height: 0.9,
+      headSize: 1.1,
+      bodyWidth: 0.9,
+      armLength: 1,
+      legLength: 1.1,
+      eyeSize: 1.1,
+      earSize: 1.8,
+      tailSize: 0.4,
+    },
+  }),
+  dog: appearance({
+    primaryColor: '#c4a484',
+    secondaryColor: '#8b6914',
+    accentColor: '#ffffff',
+    eyeColor: '#222222',
+    scale: 0.75,
+  }),
+  cat: appearance({
+    primaryColor: '#f0a060',
+    secondaryColor: '#ffffff',
+    accentColor: '#333333',
+    eyeColor: '#226622',
+    scale: 0.6,
+    proportions: {
+      height: 0.9,
+      headSize: 1,
+      bodyWidth: 0.85,
+      armLength: 1,
+      legLength: 1,
+      eyeSize: 1.2,
+      earSize: 1.3,
+      tailSize: 1.4,
+    },
+  }),
+  giraffe: appearance({
+    primaryColor: '#e8b84a',
+    secondaryColor: '#8b5a2b',
+    accentColor: '#fff8e7',
+    eyeColor: '#222222',
+    scale: 1.35,
+    proportions: {
+      height: 1.6,
+      headSize: 0.85,
+      bodyWidth: 0.8,
+      armLength: 1,
+      legLength: 1.5,
+      eyeSize: 1,
+      earSize: 0.8,
+      tailSize: 1,
+    },
+  }),
+  gorilla: appearance({
+    primaryColor: '#3d3d3d',
+    secondaryColor: '#2a2a2a',
+    accentColor: '#6d4c41',
+    eyeColor: '#111111',
+    scale: 1.25,
+    proportions: {
+      height: 1.15,
+      headSize: 1.05,
+      bodyWidth: 1.35,
+      armLength: 1.35,
+      legLength: 0.9,
+      eyeSize: 0.9,
+      earSize: 0.8,
+      tailSize: 0,
+    },
+  }),
+  bird: appearance({
     primaryColor: '#3aa6ff',
     secondaryColor: '#ffdd55',
     accentColor: '#ff6644',
     eyeColor: '#111111',
     scale: 0.45,
-  },
-  human: {
+  }),
+  human: appearance({
     primaryColor: '#f1c27d',
     secondaryColor: '#3b82f6',
     accentColor: '#1f2937',
     eyeColor: '#222222',
-    scale: 1,
-  },
-  robot: {
+    hairColor: '#3b2f2f',
+    humanPreset: 'cartoonMan',
+  }),
+  robot: appearance({
     primaryColor: '#94a3b8',
     secondaryColor: '#38bdf8',
     accentColor: '#0f172a',
     eyeColor: '#22d3ee',
-    scale: 1,
-  },
-  fantasy: {
+    materialStyle: 'standard',
+  }),
+  fantasy: appearance({
     primaryColor: '#a78bfa',
     secondaryColor: '#34d399',
     accentColor: '#f472b6',
     eyeColor: '#312e81',
     scale: 1.1,
-  },
+  }),
 };

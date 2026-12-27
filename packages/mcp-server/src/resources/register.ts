@@ -1,10 +1,8 @@
-import {
-  McpServer,
-  ResourceTemplate,
-} from '@modelcontextprotocol/sdk/server/mcp.js';
-import { DEFAULT_APPEARANCES } from '@cartoon/character-engine';
+import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { DEFAULT_APPEARANCES, listAnimationClips } from '@cartoon/character-engine';
 import { checkSystemHealth } from '../jobs/validate-output.js';
 import { jobStore } from '../store/job-store.js';
+import { characterLibraryStore } from '../store/character-library-store.js';
 import { projectRepo } from '../store/project-repo.js';
 import { getWorkspaceRoot } from '../workspace.js';
 import { TOOL_COUNT } from '../tools/register.js';
@@ -108,7 +106,18 @@ export function registerResources(server: McpServer): void {
       title: 'Character library',
       mimeType: 'application/json',
     },
-    async (uri) => textContents(uri.href, { kinds: Object.keys(DEFAULT_APPEARANCES) }),
+    async (uri) => {
+      const characters = await characterLibraryStore.list();
+      return textContents(uri.href, {
+        kinds: Object.keys(DEFAULT_APPEARANCES),
+        characters: characters.map((c) => ({
+          id: c.id,
+          name: c.name,
+          kind: c.kind,
+          updatedAt: c.updatedAt,
+        })),
+      });
+    },
   );
 
   server.registerResource(
@@ -117,14 +126,43 @@ export function registerResources(server: McpServer): void {
       list: undefined,
     }),
     {
-      title: 'Character appearance defaults',
+      title: 'Character definition',
       mimeType: 'application/json',
     },
     async (uri, vars) => {
-      const kind = String(vars.characterId);
-      const appearance = DEFAULT_APPEARANCES[kind as keyof typeof DEFAULT_APPEARANCES];
-      if (!appearance) throw new Error(`Unknown character kind: ${kind}`);
-      return textContents(uri.href, { kind, appearance });
+      const id = String(vars.characterId);
+      const fromLib = await characterLibraryStore.get(id);
+      if (fromLib) return textContents(uri.href, fromLib);
+      const appearance = DEFAULT_APPEARANCES[id as keyof typeof DEFAULT_APPEARANCES];
+      if (!appearance) throw new Error(`Unknown character: ${id}`);
+      return textContents(uri.href, { kind: id, appearance });
+    },
+  );
+
+  server.registerResource(
+    'animations',
+    'cartoon://animations',
+    {
+      title: 'Animation clip library',
+      mimeType: 'application/json',
+    },
+    async (uri) => textContents(uri.href, { animations: listAnimationClips() }),
+  );
+
+  server.registerResource(
+    'animation',
+    new ResourceTemplate('cartoon://animations/{animationId}', {
+      list: undefined,
+    }),
+    {
+      title: 'Animation clip',
+      mimeType: 'application/json',
+    },
+    async (uri, vars) => {
+      const animations = listAnimationClips();
+      const clip = animations.find((a) => a.id === String(vars.animationId));
+      if (!clip) throw new Error('Unknown animation');
+      return textContents(uri.href, clip);
     },
   );
 

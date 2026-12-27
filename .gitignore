@@ -17,6 +17,7 @@ out/
 .tmp/
 .temp/
 render-output/
+data/
 playwright-report/
 test-results/
 .vite/

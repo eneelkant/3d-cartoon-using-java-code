@@ -71,7 +71,9 @@ export function RightPanel() {
             }))
           }
           type="color"
-          value={scene.backgroundColor.startsWith('#') ? scene.backgroundColor.slice(0, 7) : '#87ceeb'}
+          value={
+            scene.backgroundColor.startsWith('#') ? scene.backgroundColor.slice(0, 7) : '#87ceeb'
+          }
         />
       </label>
       <label className="grid gap-1">
@@ -135,8 +137,7 @@ export function RightPanel() {
             className="rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] p-2"
           >
             <div className="font-medium">
-              {character.name}{' '}
-              <span className="text-[var(--muted)]">({character.kind})</span>
+              {character.name} <span className="text-[var(--muted)]">({character.kind})</span>
             </div>
             <label className="mt-1 grid gap-1 text-xs">
               Action
@@ -171,7 +172,11 @@ export function RightPanel() {
                   'wave',
                   'lookAround',
                   'sit',
+                  'stand',
+                  'turn',
                   'laugh',
+                  'cry',
+                  'celebrate',
                   'crossBridge',
                   'swim',
                   'climb',
@@ -214,6 +219,8 @@ export function RightPanel() {
                   'laughing',
                   'scared',
                   'curious',
+                  'crying',
+                  'sleepy',
                 ].map((expression) => (
                   <option key={expression} value={expression}>
                     {expression}

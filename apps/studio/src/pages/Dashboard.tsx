@@ -15,7 +15,7 @@ export function Dashboard() {
         </h1>
         <p className="max-w-2xl text-lg text-[var(--muted)]">
           From a simple prompt to a complete animated cartoon film — procedural Three.js scenes,
-          multi-shot storyboards, and local deterministic rendering.
+          Character Studio library, multi-shot storyboards, and local deterministic rendering.
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -32,6 +32,13 @@ export function Dashboard() {
           type="button"
         >
           Open Elephant & Monkey demo
+        </button>
+        <button
+          className="rounded-lg border border-[var(--border)] px-5 py-3 font-semibold"
+          onClick={() => setView('characters')}
+          type="button"
+        >
+          Character Studio
         </button>
       </div>
       <p className="text-sm text-[var(--muted)]">{status}</p>
