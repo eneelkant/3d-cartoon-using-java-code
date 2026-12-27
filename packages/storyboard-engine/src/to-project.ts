@@ -1,7 +1,180 @@
-import type { FilmShot, ProjectDocument, StoryboardDocument } from '@cartoon/shared-types';
+import {
+  DEFAULT_VOICE_PROFILES,
+  estimateSpeechDuration,
+  generateApproximateLipSync,
+} from '@cartoon/audio-engine';
+import type { AudioProject, FilmShot, ProjectDocument, StoryboardDocument } from '@cartoon/shared-types';
 import { ProjectDocumentSchema } from '@cartoon/shared-types';
 import { createId, nowIso } from '@cartoon/project-core';
 import { legacyShotToFilmType, shotsToCameraConfig } from '@cartoon/animation-engine';
+
+function buildDemoAudio(
+  storyboard: StoryboardDocument,
+  scenes: Array<{ id: string; duration: number }>,
+): AudioProject {
+  const duration = storyboard.totalDuration;
+  const elephant = storyboard.characters.find((c) => c.kind === 'elephant');
+  const monkey = storyboard.characters.find((c) => c.kind === 'monkey');
+  const scene0 = scenes[0];
+  const sceneLast = scenes[scenes.length - 1] ?? scene0;
+
+  const ellieText = 'Hello Max! Where are you going?';
+  const maxText = 'Across the bridge! Race you there!';
+  const ellieDur = estimateSpeechDuration(ellieText, 1.05);
+  const maxDur = estimateSpeechDuration(maxText, 1.15);
+  const ellieStart = Math.min(1.2, Math.max(0.4, (scene0?.duration ?? 4) * 0.25));
+  const maxStart = Math.min(
+    duration - maxDur - 0.5,
+    (sceneLast?.duration ?? 4) > 0
+      ? scenes.slice(0, -1).reduce((a, s) => a + s.duration, 0) + 0.6
+      : ellieStart + ellieDur + 0.4,
+  );
+
+  const dialogue = [];
+  if (elephant) {
+    dialogue.push({
+      id: createId('dlg'),
+      characterId: elephant.id,
+      text: ellieText,
+      voiceProfileId: 'voice_ellie',
+      start: ellieStart,
+      duration: ellieDur,
+      playbackRate: 1,
+      volume: 1,
+      language: 'en',
+      emotion: 'happy' as const,
+      subtitleText: ellieText,
+      sceneId: scene0?.id,
+      speechSource: 'tts' as const,
+      lipSync: generateApproximateLipSync(ellieText, ellieDur),
+    });
+  }
+  if (monkey) {
+    dialogue.push({
+      id: createId('dlg'),
+      characterId: monkey.id,
+      text: maxText,
+      voiceProfileId: 'voice_miko',
+      start: maxStart,
+      duration: maxDur,
+      playbackRate: 1,
+      volume: 1,
+      language: 'en',
+      emotion: 'laughing' as const,
+      subtitleText: maxText,
+      sceneId: sceneLast?.id,
+      speechSource: 'tts' as const,
+      lipSync: generateApproximateLipSync(maxText, maxDur),
+    });
+  }
+
+  return {
+    clips: [
+      {
+        id: createId('audio'),
+        name: 'Jungle ambience',
+        kind: 'ambiance' as const,
+        procedural: { type: 'birds' as const, duration },
+        start: 0,
+        duration,
+        volume: 0.35,
+        fadeIn: 0.5,
+        fadeOut: 0.5,
+        loop: false,
+        muted: false,
+      },
+      {
+        id: createId('audio'),
+        name: 'Playful sting',
+        kind: 'music' as const,
+        procedural: { type: 'bounce' as const, duration: 1.2 },
+        start: Math.max(0, maxStart - 0.2),
+        duration: 1.2,
+        volume: 0.25,
+        fadeIn: 0.1,
+        fadeOut: 0.3,
+        loop: false,
+        muted: false,
+      },
+      {
+        id: createId('audio'),
+        name: 'Whoosh',
+        kind: 'sfx' as const,
+        procedural: { type: 'whoosh' as const, duration: 0.6 },
+        start: Math.max(0.5, duration * 0.45),
+        duration: 0.6,
+        volume: 0.5,
+        fadeIn: 0.05,
+        fadeOut: 0.1,
+        loop: false,
+        muted: false,
+      },
+    ],
+    subtitles: dialogue.map((d) => ({
+      id: `sub_${d.id}`,
+      text: d.subtitleText ?? d.text,
+      start: d.start,
+      end: d.start + d.duration,
+      sceneId: d.sceneId,
+      dialogueId: d.id,
+      language: 'en',
+    })),
+    subtitleStyle: {
+      fontSize: 28,
+      position: 'bottom',
+      align: 'center',
+      color: '#ffffff',
+      background: '#00000099',
+      outline: '#000000',
+    },
+    masterVolume: 1,
+    assets: [],
+    voiceProfiles: structuredClone(DEFAULT_VOICE_PROFILES),
+    dialogue,
+    tracks: [
+      {
+        id: 'track_dialogue',
+        name: 'Dialogue',
+        kind: 'dialogue' as const,
+        clipIds: [],
+        dialogueIds: dialogue.map((d) => d.id),
+        volume: 1,
+        muted: false,
+        solo: false,
+        order: 0,
+      },
+      {
+        id: 'track_music',
+        name: 'Music',
+        kind: 'music' as const,
+        clipIds: [],
+        dialogueIds: [],
+        volume: 0.7,
+        muted: false,
+        solo: false,
+        order: 1,
+      },
+      {
+        id: 'track_sfx',
+        name: 'SFX',
+        kind: 'sfx' as const,
+        clipIds: [],
+        dialogueIds: [],
+        volume: 1,
+        muted: false,
+        solo: false,
+        order: 2,
+      },
+    ],
+    mix: {
+      masterVolume: 1,
+      dialogueDuckDb: -9,
+      duckingEnabled: true,
+      musicFadeIn: 0.5,
+      musicFadeOut: 0.5,
+    },
+  };
+}
 
 function storyboardToScenes(storyboard: StoryboardDocument) {
   return storyboard.scenes.map((scene) => {
@@ -199,23 +372,7 @@ export function storyboardToProject(
         ),
       ],
     },
-    audio: {
-      clips: [
-        {
-          id: createId('audio'),
-          name: 'Ambience',
-          kind: 'ambiance',
-          procedural: { type: 'birds', duration: storyboard.totalDuration },
-          start: 0,
-          duration: storyboard.totalDuration,
-          volume: 0.4,
-          fadeIn: 0.5,
-          fadeOut: 0.5,
-        },
-      ],
-      subtitles: [],
-      masterVolume: 1,
-    },
+    audio: buildDemoAudio(storyboard, scenes),
     selectedSceneId: scenes[0]?.id,
     selectedShotId: scenes[0]?.shots[0]?.id,
   });

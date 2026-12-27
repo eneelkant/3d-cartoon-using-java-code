@@ -1,6 +1,8 @@
+import type { ProceduralSfxType } from '@cartoon/shared-types';
+
 /** Offline PCM generator for simple procedural SFX (no copyrighted samples). */
 export function generateProceduralPcm(
-  type: 'beep' | 'whoosh' | 'splash' | 'laugh' | 'thud' | 'birds' | 'water',
+  type: ProceduralSfxType,
   durationSec: number,
   sampleRate = 44100,
 ): Float32Array {
@@ -27,6 +29,7 @@ export function generateProceduralPcm(
         break;
       }
       case 'thud':
+      case 'impact':
         data[i] = Math.sin(2 * Math.PI * 70 * t) * 0.5 * Math.exp(-8 * t);
         break;
       case 'birds':
@@ -38,6 +41,28 @@ export function generateProceduralPcm(
         break;
       case 'water':
         data[i] = (Math.random() * 2 - 1) * 0.08 * env;
+        break;
+      case 'wind':
+        data[i] = (Math.random() * 2 - 1) * 0.12 * env * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.3 * t));
+        break;
+      case 'rain':
+        data[i] = (Math.random() * 2 - 1) * 0.06 * env;
+        break;
+      case 'footsteps': {
+        const step = Math.abs(Math.sin(2 * Math.PI * 2 * t));
+        data[i] = Math.sin(2 * Math.PI * 90 * t) * 0.35 * step * env * Math.exp(-5 * (t % 0.5));
+        break;
+      }
+      case 'applause':
+        data[i] = (Math.random() * 2 - 1) * 0.2 * env * (0.6 + 0.4 * Math.random());
+        break;
+      case 'door':
+        data[i] =
+          Math.sin(2 * Math.PI * 120 * t) * 0.3 * Math.exp(-4 * t) +
+          (Math.random() * 2 - 1) * 0.05 * env;
+        break;
+      case 'bounce':
+        data[i] = Math.sin(2 * Math.PI * (300 - 80 * t) * t) * 0.35 * Math.exp(-2 * t);
         break;
       default:
         data[i] = 0;

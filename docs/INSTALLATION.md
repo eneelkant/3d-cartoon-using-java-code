@@ -5,6 +5,7 @@
 - Node.js 22+
 - pnpm 10+
 - FFmpeg
+- espeak-ng (offline TTS for dialogue; procedural tone fallback if missing)
 - Chrome/Chromium (for Playwright rendering)
 
 ## Setup

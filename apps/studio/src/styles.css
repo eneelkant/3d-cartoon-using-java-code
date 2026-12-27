@@ -74,6 +74,18 @@ button {
   cursor: pointer;
 }
 
+.nav-btn {
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.nav-btn:hover {
+  border-color: var(--accent);
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

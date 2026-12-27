@@ -1,0 +1,78 @@
+import type { VoiceProfile } from '@cartoon/shared-types';
+
+export const DEFAULT_VOICE_PROFILES: VoiceProfile[] = [
+  {
+    id: 'voice_ellie',
+    name: 'Friendly elephant',
+    description: 'Cheerful childlike cartoon elephant',
+    characterId: 'char_elephant',
+    language: 'en',
+    provider: 'espeak',
+    voiceId: 'en+f3',
+    pitch: 1.25,
+    speed: 1.05,
+    volume: 1,
+    style: 'cartoon',
+    emotion: 'happy',
+  },
+  {
+    id: 'voice_miko',
+    name: 'Playful monkey',
+    description: 'Funny energetic monkey voice',
+    characterId: 'char_monkey',
+    language: 'en',
+    provider: 'espeak',
+    voiceId: 'en+m2',
+    pitch: 1.35,
+    speed: 1.15,
+    volume: 1,
+    style: 'cartoon',
+    emotion: 'laughing',
+  },
+  {
+    id: 'voice_narrator',
+    name: 'Narrator',
+    description: 'Warm storybook narrator',
+    language: 'en',
+    provider: 'espeak',
+    voiceId: 'en',
+    pitch: 0.95,
+    speed: 0.95,
+    volume: 1,
+    style: 'narration',
+    emotion: 'neutral',
+  },
+  {
+    id: 'voice_villain',
+    name: 'Villain',
+    description: 'Low cartoon antagonist',
+    language: 'en',
+    provider: 'espeak',
+    voiceId: 'en+m3',
+    pitch: 0.7,
+    speed: 0.9,
+    volume: 1,
+    style: 'dramatic',
+    emotion: 'angry',
+  },
+  {
+    id: 'voice_child',
+    name: 'Childlike cartoon voice',
+    description: 'High playful childlike tone',
+    language: 'en',
+    provider: 'espeak',
+    voiceId: 'en+f4',
+    pitch: 1.4,
+    speed: 1.1,
+    volume: 1,
+    style: 'cartoon',
+    emotion: 'happy',
+  },
+];
+
+export function voiceProfileForCharacter(
+  profiles: VoiceProfile[],
+  characterId: string,
+): VoiceProfile | undefined {
+  return profiles.find((p) => p.characterId === characterId) ?? profiles[0];
+}

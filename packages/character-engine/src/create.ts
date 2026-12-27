@@ -93,6 +93,7 @@ export function createCharacter(instance: CharacterInstance): CharacterRig {
       rig = new HumanRig(instance.id, appearance);
   }
 
+  rig.libraryCharacterId = instance.libraryCharacterId;
   rig.setPose(instance.position, instance.rotation);
   rig.applyAppearance(appearance);
   rig.setExpression(instance.expression);

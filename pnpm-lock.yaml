@@ -261,6 +261,9 @@ importers:
       '@cartoon/agent-orchestrator':
         specifier: workspace:*
         version: link:../agent-orchestrator
+      '@cartoon/audio-engine':
+        specifier: workspace:*
+        version: link:../audio-engine
       '@cartoon/character-engine':
         specifier: workspace:*
         version: link:../character-engine
@@ -313,6 +316,9 @@ importers:
 
   packages/project-core:
     dependencies:
+      '@cartoon/audio-engine':
+        specifier: workspace:*
+        version: link:../audio-engine
       '@cartoon/shared-types':
         specifier: workspace:*
         version: link:../shared-types
@@ -368,6 +374,9 @@ importers:
       '@cartoon/animation-engine':
         specifier: workspace:*
         version: link:../animation-engine
+      '@cartoon/audio-engine':
+        specifier: workspace:*
+        version: link:../audio-engine
       '@cartoon/project-core':
         specifier: workspace:*
         version: link:../project-core

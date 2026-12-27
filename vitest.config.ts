@@ -12,6 +12,11 @@ export default defineConfig({
       '@cartoon/storyboard-engine': pkg('storyboard-engine'),
       '@cartoon/agent-orchestrator': pkg('agent-orchestrator'),
       '@cartoon/rendering-engine': pkg('rendering-engine'),
+      '@cartoon/audio-engine/node': path.resolve(__dirname, 'packages/audio-engine/src/node.ts'),
+      '@cartoon/audio-engine/browser': path.resolve(
+        __dirname,
+        'packages/audio-engine/src/browser.ts',
+      ),
       '@cartoon/audio-engine': pkg('audio-engine'),
       '@cartoon/animation-engine': pkg('animation-engine'),
       '@cartoon/character-engine': pkg('character-engine'),

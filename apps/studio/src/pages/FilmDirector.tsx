@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CartoonScene } from '@cartoon/animation-engine';
+import { dialoguePlaybackAt } from '@cartoon/audio-engine/browser';
 import { createCharacter } from '@cartoon/character-engine';
 import { createId } from '@cartoon/project-core';
 import { buildEnvironment, buildProp } from '@cartoon/scene-engine';
@@ -104,6 +105,20 @@ export function FilmDirector() {
       const { scene, local } = sceneAtGlobalTime(project, globalTime);
       if (scene.id !== currentId || !cartoon) mount(scene);
       for (const c of characters) c.update(local);
+      const faceStates = dialoguePlaybackAt(project.audio?.dialogue ?? [], globalTime);
+      for (const c of characters) {
+        const state = faceStates.find(
+          (s) =>
+            s.characterId === c.id ||
+            (c.libraryCharacterId != null && s.characterId === c.libraryCharacterId),
+        );
+        if (state) {
+          c.setExpression(state.expression);
+          c.setViseme(state.visemeId, state.intensity);
+        } else {
+          c.clearViseme();
+        }
+      }
       for (const b of bridges) b.update(local);
       cartoon!.update(local);
       cartoon!.render();
@@ -269,6 +284,13 @@ export function FilmDirector() {
             type="button"
           >
             Characters
+          </button>
+          <button
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm"
+            onClick={() => setView('dialogue')}
+            type="button"
+          >
+            Dialogue
           </button>
         </div>
       </header>

@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@cartoon/agent-orchestrator": "workspace:*",
+    "@cartoon/audio-engine": "workspace:*",
     "@cartoon/character-engine": "workspace:*",
     "@cartoon/project-core": "workspace:*",
     "@cartoon/rendering-engine": "workspace:*",

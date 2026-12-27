@@ -5,7 +5,44 @@ import type {
   CharacterInstance,
   Expression,
   Vec3,
+  VisemeId,
 } from '@cartoon/shared-types';
+
+/** Mouth open/width for procedural mouth mesh (kept local to avoid Node TTS imports). */
+function visemeMouthShape(visemeId: VisemeId): { open: number; width: number } {
+  switch (visemeId) {
+    case 'rest':
+      return { open: 0.35, width: 1 };
+    case 'AI':
+      return { open: 1.1, width: 1.05 };
+    case 'E':
+      return { open: 0.85, width: 1.2 };
+    case 'O':
+      return { open: 1.0, width: 0.75 };
+    case 'U':
+      return { open: 0.7, width: 0.65 };
+    case 'FV':
+      return { open: 0.45, width: 1.1 };
+    case 'MBP':
+      return { open: 0.15, width: 1 };
+    case 'L':
+      return { open: 0.55, width: 1.05 };
+    case 'WQ':
+      return { open: 0.5, width: 0.7 };
+    case 'CH':
+      return { open: 0.65, width: 0.9 };
+    case 'TH':
+      return { open: 0.5, width: 1.05 };
+    case 'DTN':
+      return { open: 0.55, width: 1 };
+    case 'KG':
+      return { open: 0.7, width: 0.95 };
+    case 'SZ':
+      return { open: 0.4, width: 1.15 };
+    default:
+      return { open: 0.4, width: 1 };
+  }
+}
 
 export abstract class CharacterRig {
   readonly root = new THREE.Group();
@@ -28,6 +65,7 @@ export abstract class CharacterRig {
   protected basePosition: Vec3 = { x: 0, y: 0, z: 0 };
   protected appearance: CharacterAppearance;
   protected blinkPhase = 0;
+  libraryCharacterId?: string;
 
   constructor(
     readonly id: string,
@@ -105,6 +143,28 @@ export abstract class CharacterRig {
     this.rightBrow.position.y = browY;
     this.leftBrow.rotation.z = browZ;
     this.rightBrow.rotation.z = -browZ;
+  }
+
+  /**
+   * Apply a lip-sync viseme without wiping expression brows/eyes.
+   * Blends mouth open/width on top of the current expression baseline.
+   */
+  setViseme(visemeId: VisemeId, intensity = 1): void {
+    const shape = visemeMouthShape(visemeId);
+    const mouthW = this.appearance.facial?.mouthWidth ?? 1;
+    const t = Math.min(1, Math.max(0, intensity));
+    const open = 0.35 * (1 - t) + shape.open * t;
+    const width = 1 * (1 - t) + shape.width * t;
+    this.mouth.scale.set(width * mouthW, open, 1);
+    if (this.expression === 'sad' || this.expression === 'crying') {
+      this.mouth.rotation.z = Math.PI * (1 - t * 0.85);
+    } else {
+      this.mouth.rotation.z = 0;
+    }
+  }
+
+  clearViseme(): void {
+    this.setExpression(this.expression);
   }
 
   setAction(action: Action, start = 0, duration = 2): void {

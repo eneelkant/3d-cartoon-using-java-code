@@ -44,10 +44,10 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Install FFmpeg
+      - name: Install FFmpeg and espeak-ng
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg espeak-ng
 
       - name: Install Playwright browser
         run: pnpm exec playwright install chromium --with-deps

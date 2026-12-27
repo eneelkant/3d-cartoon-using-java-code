@@ -32,6 +32,10 @@ export default defineConfig({
         '../../packages/character-engine/src/index.ts',
       ),
       '@cartoon/scene-engine': path.resolve(__dirname, '../../packages/scene-engine/src/index.ts'),
+      '@cartoon/audio-engine/browser': path.resolve(
+        __dirname,
+        '../../packages/audio-engine/src/browser.ts',
+      ),
       '@cartoon/audio-engine': path.resolve(__dirname, '../../packages/audio-engine/src/index.ts'),
       '@cartoon/rendering-engine': path.resolve(
         __dirname,
