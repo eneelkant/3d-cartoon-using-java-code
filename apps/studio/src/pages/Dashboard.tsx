@@ -54,6 +54,13 @@ export function Dashboard() {
         >
           Dialogue Studio
         </button>
+        <button
+          className="rounded-lg border border-[var(--border)] px-5 py-3 font-semibold"
+          onClick={() => setView('render')}
+          type="button"
+        >
+          Render Dashboard
+        </button>
       </div>
       <p className="text-sm text-[var(--muted)]">{status}</p>
       <div>

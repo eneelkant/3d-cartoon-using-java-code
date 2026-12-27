@@ -3,7 +3,9 @@ import { z } from 'zod';
 import * as h from './handlers.js';
 import { runTool } from './result.js';
 
-const Preset = z.enum(['preview', 'standard', 'fullHd', 'ultraHd']);
+const Preset = z.enum(['preview', 'standard', 'fullHd', 'ultraHd', 'high']);
+const Profile = z.enum(['preview', 'standard', 'high', 'ultra']);
+const Priority = z.enum(['low', 'normal', 'high', 'urgent']);
 const Format = z.enum(['mp4', 'webm', 'pngSequence']);
 
 export function registerTools(server: McpServer): void {
@@ -1124,7 +1126,8 @@ export function registerTools(server: McpServer): void {
         emotion: z.string().optional(),
       },
     },
-    async (args) => runTool('cartoon_voice_profile_create', () => h.cartoonVoiceProfileCreate(args)),
+    async (args) =>
+      runTool('cartoon_voice_profile_create', () => h.cartoonVoiceProfileCreate(args)),
   );
   server.registerTool(
     'cartoon_voice_profile_list',
@@ -1152,7 +1155,8 @@ export function registerTools(server: McpServer): void {
         style: z.string().optional(),
       },
     },
-    async (args) => runTool('cartoon_voice_profile_update', () => h.cartoonVoiceProfileUpdate(args)),
+    async (args) =>
+      runTool('cartoon_voice_profile_update', () => h.cartoonVoiceProfileUpdate(args)),
   );
   server.registerTool(
     'cartoon_dialogue_create',
@@ -1232,7 +1236,8 @@ export function registerTools(server: McpServer): void {
         voiceProfileId: z.string().min(1),
       },
     },
-    async (args) => runTool('cartoon_dialogue_assign_voice', () => h.cartoonDialogueAssignVoice(args)),
+    async (args) =>
+      runTool('cartoon_dialogue_assign_voice', () => h.cartoonDialogueAssignVoice(args)),
   );
   server.registerTool(
     'cartoon_dialogue_generate_lipsync',
@@ -1264,7 +1269,8 @@ export function registerTools(server: McpServer): void {
         ]),
       },
     },
-    async (args) => runTool('cartoon_dialogue_set_emotion', () => h.cartoonDialogueSetEmotion(args)),
+    async (args) =>
+      runTool('cartoon_dialogue_set_emotion', () => h.cartoonDialogueSetEmotion(args)),
   );
   server.registerTool(
     'cartoon_audio_track_create',
@@ -1337,6 +1343,147 @@ export function registerTools(server: McpServer): void {
     },
     async (args) => runTool('cartoon_film_audio_render', () => h.cartoonFilmAudioRender(args)),
   );
+
+  // —— P005 Production Rendering ——
+  server.registerTool(
+    'cartoon_render_submit',
+    {
+      description: 'Submit a production render job with profile, priority, and audio options',
+      inputSchema: {
+        projectId: z.string().min(1),
+        profileId: Profile.optional(),
+        sceneId: z.string().optional(),
+        shotId: z.string().optional(),
+        format: Format.optional(),
+        includeAudio: z.boolean().optional(),
+        burnSubtitles: z.boolean().optional(),
+        priority: Priority.optional(),
+        maxSeconds: z.number().positive().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_submit', () => h.cartoonRenderSubmit(args)),
+  );
+  server.registerTool(
+    'cartoon_render_list',
+    {
+      description: 'List render jobs with optional project/status filters',
+      inputSchema: {
+        limit: z.number().int().positive().optional(),
+        projectId: z.string().optional(),
+        status: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_list', () => h.cartoonRenderList(args)),
+  );
+  server.registerTool(
+    'cartoon_render_get',
+    {
+      description: 'Get a render job by id',
+      inputSchema: { jobId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_render_get', () => h.cartoonRenderGet(args)),
+  );
+  server.registerTool(
+    'cartoon_render_cancel',
+    {
+      description: 'Cancel a render job',
+      inputSchema: { jobId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_render_cancel', () => h.cartoonRenderCancel(args)),
+  );
+  server.registerTool(
+    'cartoon_render_retry',
+    {
+      description: 'Retry a failed or cancelled render job',
+      inputSchema: { jobId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_render_retry', () => h.cartoonRenderRetry(args)),
+  );
+  server.registerTool(
+    'cartoon_render_prioritize',
+    {
+      description: 'Change priority of a queued render job',
+      inputSchema: { jobId: z.string().min(1), priority: Priority },
+    },
+    async (args) => runTool('cartoon_render_prioritize', () => h.cartoonRenderPrioritize(args)),
+  );
+  server.registerTool(
+    'cartoon_render_profiles',
+    {
+      description: 'List production render profiles and host limits',
+      inputSchema: {},
+    },
+    async () => runTool('cartoon_render_profiles', () => h.cartoonRenderProfiles()),
+  );
+  server.registerTool(
+    'cartoon_render_validate',
+    {
+      description: 'Validate a render profile against host resource limits',
+      inputSchema: { profileId: Profile },
+    },
+    async (args) => runTool('cartoon_render_validate', () => h.cartoonRenderValidate(args)),
+  );
+  server.registerTool(
+    'cartoon_render_preview',
+    {
+      description: 'Queue a short preview-quality render',
+      inputSchema: {
+        projectId: z.string().min(1),
+        sceneId: z.string().optional(),
+        idempotencyKey: z.string().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_preview', () => h.cartoonRenderPreview(args)),
+  );
+  server.registerTool(
+    'cartoon_render_history',
+    {
+      description: 'List terminal render jobs (history)',
+      inputSchema: {
+        projectId: z.string().optional(),
+        limit: z.number().int().positive().optional(),
+      },
+    },
+    async (args) => runTool('cartoon_render_history', () => h.cartoonRenderHistory(args)),
+  );
+  server.registerTool(
+    'cartoon_render_artifact_list',
+    {
+      description: 'List render artifacts',
+      inputSchema: {
+        projectId: z.string().optional(),
+        jobId: z.string().optional(),
+        limit: z.number().int().positive().optional(),
+      },
+    },
+    async (args) =>
+      runTool('cartoon_render_artifact_list', () => h.cartoonRenderArtifactList(args)),
+  );
+  server.registerTool(
+    'cartoon_render_artifact_get',
+    {
+      description: 'Get a render artifact by id',
+      inputSchema: { artifactId: z.string().min(1) },
+    },
+    async (args) => runTool('cartoon_render_artifact_get', () => h.cartoonRenderArtifactGet(args)),
+  );
+  server.registerTool(
+    'cartoon_render_worker_status',
+    {
+      description: 'Local worker registry status (remote workers not implemented)',
+      inputSchema: {},
+    },
+    async () => runTool('cartoon_render_worker_status', () => h.cartoonRenderWorkerStatus()),
+  );
+  server.registerTool(
+    'cartoon_render_system_status',
+    {
+      description: 'Render queue, concurrency, and worker capacity',
+      inputSchema: {},
+    },
+    async () => runTool('cartoon_render_system_status', () => h.cartoonRenderSystemStatus()),
+  );
 }
 
-export const TOOL_COUNT = 100;
+export const TOOL_COUNT = 114;

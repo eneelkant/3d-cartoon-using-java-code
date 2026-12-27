@@ -1,8 +1,10 @@
 # MCP Tools, Resources, Prompts
 
-## Tools (100)
+## Tools (114)
 
 P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `cartoon_dialogue_*`, `cartoon_audio_track_*`, `cartoon_audio_mix_preview`, `cartoon_subtitle_*`, and `cartoon_film_audio_render`.
+
+P005 production render tools: `cartoon_render_submit`, `cartoon_render_list`, `cartoon_render_get`, `cartoon_render_cancel`, `cartoon_render_retry`, `cartoon_render_prioritize`, `cartoon_render_profiles`, `cartoon_render_validate`, `cartoon_render_preview`, `cartoon_render_history`, `cartoon_render_artifact_list`, `cartoon_render_artifact_get`, `cartoon_render_worker_status`, `cartoon_render_system_status`.
 
 ### Project management
 
@@ -24,9 +26,13 @@ P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `ca
 
 `cartoon_add_animation`, `cartoon_update_animation`, `cartoon_configure_keyframes`, `cartoon_configure_camera`, `cartoon_configure_lighting`, `cartoon_configure_environment`
 
-### Rendering
+### Rendering (legacy + film)
 
 `cartoon_create_render_job`, `cartoon_get_render_job`, `cartoon_list_render_jobs`, `cartoon_cancel_render_job`, `cartoon_render_scene`, `cartoon_render_film`, `cartoon_inspect_render`
+
+### Production rendering (P005)
+
+`cartoon_render_submit`, `cartoon_render_list`, `cartoon_render_get`, `cartoon_render_cancel`, `cartoon_render_retry`, `cartoon_render_prioritize`, `cartoon_render_profiles`, `cartoon_render_validate`, `cartoon_render_preview`, `cartoon_render_history`, `cartoon_render_artifact_list`, `cartoon_render_artifact_get`, `cartoon_render_worker_status`, `cartoon_render_system_status`
 
 ### Audio
 
@@ -44,6 +50,10 @@ P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `ca
 
 `cartoon_film_create`, `cartoon_film_get`, `cartoon_film_list`, `cartoon_film_update`, `cartoon_film_delete`, `cartoon_film_generate_storyboard`, `cartoon_film_get_storyboard`, `cartoon_film_add_scene`, `cartoon_film_update_scene`, `cartoon_film_delete_scene`, `cartoon_film_reorder_scenes`, `cartoon_film_add_shot`, `cartoon_film_update_shot`, `cartoon_film_reorder_shots`, `cartoon_film_set_camera`, `cartoon_film_set_transition`, `cartoon_film_validate_continuity`, `cartoon_film_preview`, `cartoon_film_render`
 
+### Audio production (P004)
+
+`cartoon_audio_asset_import`, `cartoon_audio_asset_list`, `cartoon_audio_asset_get`, `cartoon_audio_asset_delete`, `cartoon_voice_profile_create`, `cartoon_voice_profile_list`, `cartoon_voice_profile_update`, `cartoon_dialogue_create`, `cartoon_dialogue_update`, `cartoon_dialogue_delete`, `cartoon_dialogue_generate_speech`, `cartoon_dialogue_assign_voice`, `cartoon_dialogue_generate_lipsync`, `cartoon_dialogue_set_emotion`, `cartoon_audio_track_create`, `cartoon_audio_track_update`, `cartoon_audio_mix_preview`, `cartoon_subtitle_generate`, `cartoon_subtitle_export`, `cartoon_film_audio_render`
+
 ## Resources
 
 | URI                                                           | Description               |
@@ -52,17 +62,27 @@ P004 audio tools include `cartoon_audio_asset_*`, `cartoon_voice_profile_*`, `ca
 | `cartoon://projects/{projectId}`                              | Project document          |
 | `cartoon://projects/{projectId}/storyboard`                   | Storyboard                |
 | `cartoon://projects/{projectId}/scenes`                       | Scene summaries           |
-| `cartoon://characters`                                        | Character kinds           |
-| `cartoon://characters/{characterId}`                          | Default appearance        |
+| `cartoon://projects/{projectId}/audio`                        | Audio production          |
+| `cartoon://projects/{projectId}/dialogue`                     | Dialogue clips            |
+| `cartoon://projects/{projectId}/voice-profiles`               | Voice profiles            |
+| `cartoon://characters`                                        | Character library         |
+| `cartoon://characters/{characterId}`                          | Character definition      |
+| `cartoon://animations`                                        | Animation clips           |
+| `cartoon://animations/{animationId}`                          | Animation clip            |
 | `cartoon://films`                                             | Film Director projects    |
 | `cartoon://films/{projectId}`                                 | Film document             |
 | `cartoon://films/{projectId}/storyboard`                      | Film storyboard           |
 | `cartoon://films/{projectId}/scenes/{sceneId}`                | Film scene                |
 | `cartoon://films/{projectId}/scenes/{sceneId}/shots/{shotId}` | Shot                      |
+| `cartoon://render-jobs`                                       | Recent render jobs        |
 | `cartoon://render-jobs/{jobId}`                               | Job status                |
+| `cartoon://render-profiles`                                   | Production profiles       |
+| `cartoon://render-workers`                                    | Local worker registry     |
+| `cartoon://render-artifacts`                                  | Artifact list             |
+| `cartoon://render-artifacts/{artifactId}`                     | Artifact detail           |
 | `cartoon://system/capabilities`                               | Server capability summary |
 | `cartoon://system/health`                                     | Health + metrics          |
 
-## Prompts (18)
+## Prompts (24)
 
-Includes P001/P002 prompts plus: `cartoon_create_film_from_story`, `cartoon_generate_cinematic_storyboard`, `cartoon_improve_camera_directions`, `cartoon_review_scene_continuity`, `cartoon_optimize_film_duration`, `cartoon_prepare_film_for_rendering`
+Includes P001–P004 prompts plus P005: `cartoon_diagnose_failed_render`, `cartoon_render_selected_scenes`, `cartoon_generate_production_output` (and updated prepare/optimize render prompts). See `docs/RENDER-MCP.md`.

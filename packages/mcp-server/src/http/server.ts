@@ -119,6 +119,10 @@ export async function startMcpHttp(options: HttpServerOptions = {}): Promise<{
     });
   });
 
+  // Thin REST bridge for Render Dashboard (authenticated)
+  const { renderService } = await import('../jobs/render-service.js');
+  const { artifactStore } = await import('../store/artifact-store.js');
+
   async function authMiddleware(
     req: express.Request,
     res: express.Response,
@@ -136,6 +140,58 @@ export async function startMcpHttp(options: HttpServerOptions = {}): Promise<{
     (req as express.Request & { authSubject?: string }).authSubject = auth.subject;
     next();
   }
+
+  app.get('/render/jobs', authMiddleware, async (req, res) => {
+    const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
+    const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+    const jobs = await renderService.listJobs(50, {
+      projectId,
+      status: status as import('../jobs/types.js').RenderJobStatus | undefined,
+    });
+    res.json({ jobs });
+  });
+  app.get('/render/jobs/:id', authMiddleware, async (req, res) => {
+    const job = await renderService.getJob(String(req.params.id));
+    if (!job) {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
+    res.json({ job });
+  });
+  app.post('/render/submit', authMiddleware, express.json(), async (req, res) => {
+    try {
+      const job = await renderService.createJob(req.body ?? {});
+      res.status(201).json({ job });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  app.post('/render/cancel', authMiddleware, express.json(), async (req, res) => {
+    try {
+      const job = await renderService.cancelJob(String(req.body?.jobId ?? ''));
+      res.json({ job });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  app.post('/render/retry', authMiddleware, express.json(), async (req, res) => {
+    try {
+      const job = await renderService.retryJob(String(req.body?.jobId ?? ''));
+      res.json({ job });
+    } catch (error) {
+      res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  app.get('/render/system', authMiddleware, async (_req, res) => {
+    res.json(await renderService.systemStatus());
+  });
+  app.get('/render/artifacts', authMiddleware, async (req, res) => {
+    const artifacts = await artifactStore.list({
+      projectId: typeof req.query.projectId === 'string' ? req.query.projectId : undefined,
+      jobId: typeof req.query.jobId === 'string' ? req.query.jobId : undefined,
+    });
+    res.json({ artifacts });
+  });
 
   // Stateful sessions (optional)
   const sessions = new Map<
