@@ -1,0 +1,148 @@
+import type { StyleConfig, StylePresetId } from '@cartoon/shared-types';
+
+export const STYLE_PRESETS: Record<StylePresetId, StyleConfig> = {
+  classicCartoon: {
+    id: 'classicCartoon',
+    label: 'Classic Cartoon',
+    palette: {
+      primary: '#3b82f6',
+      secondary: '#f59e0b',
+      accent: '#ef4444',
+      background: '#87ceeb',
+      fog: '#b8e0c8',
+    },
+    material: 'toon',
+    shadowSoftness: 0.55,
+    cameraFeel: 'playful',
+  },
+  film3d: {
+    id: 'film3d',
+    label: '3D Animated Film',
+    palette: {
+      primary: '#2563eb',
+      secondary: '#0ea5e9',
+      accent: '#f97316',
+      background: '#7ec8e3',
+      fog: '#9ec9d9',
+    },
+    material: 'standard',
+    shadowSoftness: 0.7,
+    cameraFeel: 'cinematic',
+  },
+  clay: {
+    id: 'clay',
+    label: 'Clay Style',
+    palette: {
+      primary: '#d97706',
+      secondary: '#92400e',
+      accent: '#fbbf24',
+      background: '#fde68a',
+      fog: '#fcd34d',
+    },
+    material: 'clay',
+    shadowSoftness: 0.8,
+    cameraFeel: 'playful',
+  },
+  lowPoly: {
+    id: 'lowPoly',
+    label: 'Low Poly',
+    palette: {
+      primary: '#22c55e',
+      secondary: '#16a34a',
+      accent: '#a3e635',
+      background: '#bae6fd',
+      fog: '#86efac',
+    },
+    material: 'matte',
+    shadowSoftness: 0.3,
+    cameraFeel: 'static',
+  },
+  paperCraft: {
+    id: 'paperCraft',
+    label: 'Paper Craft',
+    palette: {
+      primary: '#fb7185',
+      secondary: '#fdba74',
+      accent: '#38bdf8',
+      background: '#fef3c7',
+      fog: '#fde68a',
+    },
+    material: 'paper',
+    shadowSoftness: 0.4,
+    cameraFeel: 'playful',
+  },
+  toon: {
+    id: 'toon',
+    label: 'Toon Shading',
+    palette: {
+      primary: '#f43f5e',
+      secondary: '#6366f1',
+      accent: '#facc15',
+      background: '#93c5fd',
+      fog: '#c4b5fd',
+    },
+    material: 'toon',
+    shadowSoftness: 0.45,
+    cameraFeel: 'dynamic',
+  },
+  stylizedCinematic: {
+    id: 'stylizedCinematic',
+    label: 'Stylized Cinematic',
+    palette: {
+      primary: '#0f766e',
+      secondary: '#155e75',
+      accent: '#f59e0b',
+      background: '#164e63',
+      fog: '#0e7490',
+    },
+    material: 'standard',
+    shadowSoftness: 0.75,
+    cameraFeel: 'cinematic',
+  },
+  cuteKids: {
+    id: 'cuteKids',
+    label: "Cute Children's Animation",
+    palette: {
+      primary: '#f472b6',
+      secondary: '#60a5fa',
+      accent: '#fbbf24',
+      background: '#fbcfe8',
+      fog: '#ddd6fe',
+    },
+    material: 'toon',
+    shadowSoftness: 0.6,
+    cameraFeel: 'playful',
+  },
+  fantasy: {
+    id: 'fantasy',
+    label: 'Fantasy Animation',
+    palette: {
+      primary: '#8b5cf6',
+      secondary: '#34d399',
+      accent: '#f472b6',
+      background: '#312e81',
+      fog: '#4c1d95',
+    },
+    material: 'standard',
+    shadowSoftness: 0.65,
+    cameraFeel: 'cinematic',
+  },
+  minimalProduct: {
+    id: 'minimalProduct',
+    label: 'Minimalist Product',
+    palette: {
+      primary: '#111827',
+      secondary: '#6b7280',
+      accent: '#f97316',
+      background: '#f3f4f6',
+      fog: '#e5e7eb',
+    },
+    material: 'matte',
+    shadowSoftness: 0.5,
+    cameraFeel: 'static',
+  },
+};
+
+export function getStylePreset(id: StylePresetId): StyleConfig {
+  return STYLE_PRESETS[id];
+}

@@ -1,0 +1,14 @@
+---
+description: Rules for working on 3D Cartoon Animator Pro
+globs:
+alwaysApply: true
+---
+
+# 3D Cartoon Animator Pro
+
+- Prefer schema-driven scene JSON over free-form executable scripts.
+- Use `@cartoon/*` packages; do not invent parallel engines.
+- Never copy code or assets from third-party animator skill repositories with non-redistributable licenses.
+- Validate with Zod before render.
+- For video export, run the renderer CLI and verify the output file is playable.
+- Keep API secrets off the frontend.

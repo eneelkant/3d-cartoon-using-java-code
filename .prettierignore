@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+*.mp4
+*.webm
+out
+render-output
+playwright-report
+test-results
