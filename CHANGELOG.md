@@ -16,6 +16,8 @@
 - GitHub Pages remains Studio SPA only — not the full stack
 - `oauth_stub` and S3-without-credentials are local/demo paths, not production IdP/cloud claims
 - Animation clips remain backward compatible; intelligence layers are additive optional project state
+- Jungle Adventure acceptance **PASS** (`docs/ACCEPTANCE-JUNGLE-ADVENTURE.md`); release audit recommends **0.2.0 RC**, not Latest, while Zod prod advisory remains (`docs/RELEASE-AUDIT.md`)
+- UsageStore fix: serialized writes + `flush()`/`close()` (included via `#11`)
 
 ## 0.1.0 — 2026-12-27
 
