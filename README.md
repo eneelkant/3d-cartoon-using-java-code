@@ -35,20 +35,22 @@ The GitHub Pages homepage is a premium public showcase with character galleries,
 
 ## Character gallery
 
-Original stills rendered from `@cartoon/character-engine` presets:
+Original stills rendered from `@cartoon/character-engine` species-specific builders (P009):
 
 <p>
-  <img src="apps/studio/public/showcase/characters/elephant.webp" alt="Ellie the Elephant" width="140" />
-  <img src="apps/studio/public/showcase/characters/monkey.webp" alt="Miko the Monkey" width="140" />
-  <img src="apps/studio/public/showcase/characters/bear.webp" alt="Bruno the Bear" width="140" />
-  <img src="apps/studio/public/showcase/characters/giraffe.webp" alt="Gigi the Giraffe" width="140" />
-  <img src="apps/studio/public/showcase/characters/gorilla.webp" alt="Goro the Gorilla" width="140" />
-  <img src="apps/studio/public/showcase/characters/lion.webp" alt="Leo the Lion" width="140" />
-  <img src="apps/studio/public/showcase/characters/rabbit.webp" alt="Ruby Rabbit" width="140" />
-  <img src="apps/studio/public/showcase/characters/fantasy.webp" alt="Spark the Fantasy" width="140" />
+  <img src="apps/studio/public/showcase/characters/character-sheet.webp" alt="Eleven-character sheet in neutral studio lighting" width="720" />
 </p>
 
-More presets (dog, cat, human variants) ship in Character Studio and on the live gallery filters.
+| | | | |
+| --- | --- | --- | --- |
+| <img src="apps/studio/public/showcase/characters/cat.webp" alt="Cat preset" width="140" /> Cat | <img src="apps/studio/public/showcase/characters/dog.webp" alt="Dog preset" width="140" /> Dog | <img src="apps/studio/public/showcase/characters/elephant.webp" alt="Ellie the Elephant" width="140" /> Elephant | <img src="apps/studio/public/showcase/characters/monkey.webp" alt="Miko the Monkey" width="140" /> Monkey |
+| <img src="apps/studio/public/showcase/characters/bear.webp" alt="Bruno the Bear" width="140" /> Bear | <img src="apps/studio/public/showcase/characters/giraffe.webp" alt="Gigi the Giraffe" width="140" /> Giraffe | <img src="apps/studio/public/showcase/characters/gorilla.webp" alt="Goro the Gorilla" width="140" /> Gorilla | <img src="apps/studio/public/showcase/characters/lion.webp" alt="Leo the Lion" width="140" /> Lion |
+| <img src="apps/studio/public/showcase/characters/rabbit.webp" alt="Ruby Rabbit" width="140" /> Rabbit | <img src="apps/studio/public/showcase/characters/human.webp" alt="Human preset" width="140" /> Human | <img src="apps/studio/public/showcase/characters/fantasy.webp" alt="Spark the Fantasy" width="140" /> Fantasy | |
+
+<p>
+  <img src="apps/studio/public/showcase/characters/character-expressions.webp" alt="Expression collage from procedural characters" width="420" />
+  <img src="apps/studio/public/showcase/characters/character-actions.webp" alt="Action pose collage from procedural characters" width="420" />
+</p>
 
 ## Animation gallery
 

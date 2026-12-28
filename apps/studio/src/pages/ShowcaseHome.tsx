@@ -163,6 +163,16 @@ export function ShowcaseHome() {
             <p className="showcase-section-lead">
               Every portrait below is rendered from our Three.js character engine — not stock art.
             </p>
+            <figure className="showcase-sheet">
+              <img
+                src={assetUrl('showcase/characters/character-sheet.webp')}
+                alt="Character sheet of eleven original procedural presets in a neutral studio"
+                width={1200}
+                height={900}
+                loading="lazy"
+              />
+              <figcaption>Full character sheet — neutral studio lighting, original engine renders</figcaption>
+            </figure>
             <div className="showcase-filters" role="tablist" aria-label="Character categories">
               {(
                 [

@@ -1,12 +1,19 @@
 import type { CharacterInstance } from '@cartoon/shared-types';
 import { DEFAULT_APPEARANCES } from './defaults.js';
 import {
+  BearRig,
   BirdRig,
+  CatRig,
+  DogRig,
   ElephantRig,
   FantasyRig,
   GenericAnimalRig,
+  GiraffeRig,
+  GorillaRig,
   HumanRig,
+  LionRig,
   MonkeyRig,
+  RabbitRig,
   RobotRig,
 } from './builders.js';
 import type { CharacterRig } from './rig.js';
@@ -26,10 +33,7 @@ export function createCharacter(instance: CharacterInstance): CharacterRig {
       rig = new MonkeyRig(instance.id, appearance);
       break;
     case 'lion':
-      rig = new GenericAnimalRig(instance.id, 'lion', appearance, {
-        earScale: 0.12,
-        snout: true,
-      });
+      rig = new LionRig(instance.id, appearance);
       break;
     case 'tiger':
       rig = new GenericAnimalRig(instance.id, 'tiger', appearance, {
@@ -38,44 +42,22 @@ export function createCharacter(instance: CharacterInstance): CharacterRig {
       });
       break;
     case 'bear':
-      rig = new GenericAnimalRig(instance.id, 'bear', appearance, {
-        earScale: 0.14,
-        snout: true,
-        bodyScale: { x: 1.25, y: 1.05, z: 1.15 },
-      });
+      rig = new BearRig(instance.id, appearance);
       break;
     case 'giraffe':
-      rig = new GenericAnimalRig(instance.id, 'giraffe', appearance, {
-        earScale: 0.1,
-        snout: true,
-        neckLength: 1.2,
-        bodyScale: { x: 0.85, y: 1.1, z: 1.2 },
-      });
+      rig = new GiraffeRig(instance.id, appearance);
       break;
     case 'gorilla':
-      rig = new GenericAnimalRig(instance.id, 'gorilla', appearance, {
-        earScale: 0.1,
-        snout: true,
-        bodyScale: { x: 1.3, y: 1.1, z: 1.1 },
-      });
+      rig = new GorillaRig(instance.id, appearance);
       break;
     case 'dog':
-      rig = new GenericAnimalRig(instance.id, 'dog', appearance, {
-        earScale: 0.14,
-        snout: true,
-      });
+      rig = new DogRig(instance.id, appearance);
       break;
     case 'cat':
-      rig = new GenericAnimalRig(instance.id, 'cat', appearance, {
-        earScale: 0.16,
-        snout: true,
-      });
+      rig = new CatRig(instance.id, appearance);
       break;
     case 'rabbit':
-      rig = new GenericAnimalRig(instance.id, 'rabbit', appearance, {
-        earScale: 0.28,
-        snout: true,
-      });
+      rig = new RabbitRig(instance.id, appearance);
       break;
     case 'bird':
       rig = new BirdRig(instance.id, appearance);

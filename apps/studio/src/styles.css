@@ -320,6 +320,24 @@ button {
   color: var(--sc-muted);
 }
 
+.showcase-sheet {
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--sc-line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--sc-panel);
+}
+.showcase-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.showcase-sheet figcaption {
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  color: var(--sc-muted);
+}
+
 .showcase-filters {
   display: flex;
   flex-wrap: wrap;

@@ -13,14 +13,14 @@ import type { Action, Expression } from '@cartoon/shared-types';
 import { SHOWCASE_CHARACTERS, SHOWCASE_EXPRESSIONS } from './showcaseData';
 
 const BACKGROUNDS = {
+  studio: '#e8eef5',
+  warm: '#1a1420',
+  nature: '#87b8e0',
   midnight: '#0b1c33',
-  charcoal: '#141820',
-  dawn: '#1a3348',
-  studio: '#1e293b',
 } as const;
 
 type BgKey = keyof typeof BACKGROUNDS;
-type LightMode = 'day' | 'night';
+type LightMode = 'neutral' | 'warm' | 'nature';
 
 interface Props {
   initialPresetId?: string;
@@ -35,8 +35,8 @@ export function ShowcaseCharacterViewer({
   const [presetId, setPresetId] = useState(initialPresetId);
   const [action, setAction] = useState<Action>('idle');
   const [expression, setExpression] = useState<Expression>('happy');
-  const [bg, setBg] = useState<BgKey>('midnight');
-  const [light, setLight] = useState<LightMode>('day');
+  const [bg, setBg] = useState<BgKey>('studio');
+  const [light, setLight] = useState<LightMode>('neutral');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -85,19 +85,23 @@ export function ShowcaseCharacterViewer({
     controls.maxDistance = 12;
     controls.maxPolarAngle = Math.PI * 0.49;
 
-    const hemi = new THREE.HemisphereLight(0xc5e4ff, 0x2a3a28, 1);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xb8c4d4, 0.8);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xfff1d6, 1.45);
-    key.position.set(4, 8, 5);
+    const key = new THREE.DirectionalLight(0xfff6e8, 1.4);
+    key.position.set(4.5, 8, 5);
     key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0x6ec8ff, 0.5);
+    const fill = new THREE.DirectionalLight(0xd8e8ff, 0.55);
     fill.position.set(-5, 3, -2);
     scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+    rim.position.set(-2, 5, -6);
+    scene.add(rim);
 
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(7, 48),
-      new THREE.MeshStandardMaterial({ color: '#163528', roughness: 0.92 }),
+      new THREE.CircleGeometry(7, 64),
+      new THREE.MeshStandardMaterial({ color: '#d5dde8', roughness: 0.95 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -117,16 +121,36 @@ export function ShowcaseCharacterViewer({
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     const applyLight = (mode: LightMode) => {
-      if (mode === 'day') {
-        hemi.intensity = 1;
-        key.intensity = 1.45;
-        key.color.set('#fff1d6');
-        fill.intensity = 0.5;
+      if (mode === 'neutral') {
+        hemi.intensity = 0.75;
+        hemi.color.set('#ffffff');
+        hemi.groundColor.set('#b8c4d4');
+        key.intensity = 1.35;
+        key.color.set('#fff6e8');
+        fill.intensity = 0.55;
+        fill.color.set('#d8e8ff');
+        rim.intensity = 0.4;
+        ground.material = new THREE.MeshStandardMaterial({ color: '#d5dde8', roughness: 0.95 });
+      } else if (mode === 'warm') {
+        hemi.intensity = 0.55;
+        hemi.color.set('#ffe0c0');
+        hemi.groundColor.set('#3a2818');
+        key.intensity = 1.5;
+        key.color.set('#ffd0a0');
+        fill.intensity = 0.35;
+        fill.color.set('#8090ff');
+        rim.intensity = 0.55;
+        ground.material = new THREE.MeshStandardMaterial({ color: '#2a2030', roughness: 0.95 });
       } else {
-        hemi.intensity = 0.45;
-        key.intensity = 0.55;
-        key.color.set('#9bb7ff');
-        fill.intensity = 0.25;
+        hemi.intensity = 0.9;
+        hemi.color.set('#d8f0ff');
+        hemi.groundColor.set('#4a7a40');
+        key.intensity = 1.4;
+        key.color.set('#fff2d0');
+        fill.intensity = 0.45;
+        fill.color.set('#a0d0ff');
+        rim.intensity = 0.3;
+        ground.material = new THREE.MeshStandardMaterial({ color: '#6a9a5a', roughness: 0.95 });
       }
     };
     applyLight(light);
@@ -303,8 +327,9 @@ export function ShowcaseCharacterViewer({
             onChange={(e) => setLight(e.target.value as LightMode)}
             aria-label="Change lighting"
           >
-            <option value="day">Day</option>
-            <option value="night">Night</option>
+            <option value="neutral">Neutral studio</option>
+            <option value="warm">Warm cinematic</option>
+            <option value="nature">Natural environment</option>
           </select>
         </label>
         <label className="showcase-field">
