@@ -26,6 +26,7 @@
     "render": "pnpm --filter @cartoon/renderer start",
     "render:example": "pnpm --filter @cartoon/renderer start -- --workspace ../.. --example elephant-monkey --preset preview --out render-output/elephant-monkey",
     "render:smoke": "pnpm --filter @cartoon/renderer start -- --workspace ../.. --example elephant-monkey --preset preview --max-seconds 2 --out render-output/smoke",
+    "showcase:assets": "node scripts/generate-showcase-assets.mjs",
     "mcp": "pnpm --filter @cartoon/mcp-server start",
     "audit:deps": "pnpm audit --prod --audit-level high",
     "ci": "pnpm typecheck && pnpm lint && pnpm test:unit && pnpm test:integration && pnpm build"

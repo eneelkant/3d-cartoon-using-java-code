@@ -1,138 +1,198 @@
+<div align="center">
+
 # 3D Cartoon Animator Pro
 
-**From a simple prompt to a complete animated cartoon film.**
+**Your imagination. Your characters. Your animated films.**
 
-Professional AI-assisted **3D cartoon animation** studio. You describe a story in natural language; the platform builds a structured storyboard, procedural Three.js characters and environments, multi-scene timelines, and a locally rendered video — without paid AI video-generation services.
+Create expressive 3D characters, direct cinematic scenes, and produce complete animated films with an AI-assisted procedural studio.
 
-Repository: [eneelkant/3d-cartoon-using-java-code](https://github.com/eneelkant/3d-cartoon-using-java-code)
+<br/>
 
-## Features
+### [OPEN LIVE WEBSITE](https://eneelkant.github.io/3d-cartoon-using-java-code/)
+
+### [Open the Studio Demo](https://eneelkant.github.io/3d-cartoon-using-java-code/)
+
+<br/>
+
+<img src="apps/studio/public/showcase/hero/hero-poster.webp" alt="3D Cartoon Animator Pro hero — procedural elephant showcase render" width="720" />
+
+<br/>
+
+`Character Studio` · `Film Director` · `Audio + Lip-Sync` · `Animation Intelligence` · `Production Rendering` · `MCP Agents`
+
+</div>
+
+---
+
+## Live product showcase
+
+The GitHub Pages homepage is a premium public showcase with character galleries, an interactive Three.js viewer, animation / expression previews, and the jungle demo film — then **Launch Studio** for the full creative app.
+
+| | |
+| --- | --- |
+| Live website | https://eneelkant.github.io/3d-cartoon-using-java-code/ |
+| Repository | https://github.com/eneelkant/3d-cartoon-using-java-code |
+
+## Character gallery
+
+Original stills rendered from `@cartoon/character-engine` presets:
+
+<p>
+  <img src="apps/studio/public/showcase/characters/elephant.webp" alt="Ellie the Elephant" width="140" />
+  <img src="apps/studio/public/showcase/characters/monkey.webp" alt="Miko the Monkey" width="140" />
+  <img src="apps/studio/public/showcase/characters/bear.webp" alt="Bruno the Bear" width="140" />
+  <img src="apps/studio/public/showcase/characters/giraffe.webp" alt="Gigi the Giraffe" width="140" />
+  <img src="apps/studio/public/showcase/characters/gorilla.webp" alt="Goro the Gorilla" width="140" />
+  <img src="apps/studio/public/showcase/characters/lion.webp" alt="Leo the Lion" width="140" />
+  <img src="apps/studio/public/showcase/characters/rabbit.webp" alt="Ruby Rabbit" width="140" />
+  <img src="apps/studio/public/showcase/characters/fantasy.webp" alt="Spark the Fantasy" width="140" />
+</p>
+
+More presets (dog, cat, human variants) ship in Character Studio and on the live gallery filters.
+
+## Animation gallery
+
+| Clip | Preview |
+| --- | --- |
+| Elephant motion | <img src="apps/studio/public/showcase/animations/elephant-wave.webp" alt="Elephant animation preview" width="180" /> |
+| Monkey dance | <img src="apps/studio/public/showcase/animations/monkey-dance.webp" alt="Monkey dance preview" width="180" /> |
+| Bear walk | <img src="apps/studio/public/showcase/animations/bear-walk.webp" alt="Bear walk preview" width="180" /> |
+| Giraffe idle | <img src="apps/studio/public/showcase/animations/giraffe-idle.webp" alt="Giraffe idle preview" width="180" /> |
+
+Play live clips in the interactive viewer on the website (OrbitControls + procedural rig).
+
+## Facial expressions
+
+Supported expression IDs: neutral, happy, sad, angry, surprised, scared, curious, sleepy, laughing, crying.
+
+<p>
+  <img src="apps/studio/public/showcase/expressions/elephant-happy.webp" alt="Elephant happy" width="140" />
+  <img src="apps/studio/public/showcase/expressions/elephant-surprised.webp" alt="Elephant surprised" width="140" />
+  <img src="apps/studio/public/showcase/expressions/elephant-laugh.webp" alt="Elephant laughing" width="140" />
+  <img src="apps/studio/public/showcase/expressions/monkey-laugh.webp" alt="Monkey laughing" width="140" />
+  <img src="apps/studio/public/showcase/expressions/monkey-sad.webp" alt="Monkey sad" width="140" />
+</p>
+
+Dialogue Studio layers viseme lip-sync on top of these expressions.
+
+## Sample film
+
+**Elephant and Monkey Jungle Adventure** — approach, bridge crossing, collapse, monkey laugh.
+
+<p>
+  <img src="apps/studio/public/showcase/films/jungle-adventure-poster.webp" alt="Jungle adventure film poster" width="480" />
+</p>
+
+Preview on the live site (MP4 with native controls, no autoplay audio). Local render:
+
+```bash
+pnpm render:example
+```
+
+## Studio screenshots
+
+![Studio dashboard](docs/media/dashboard.png)
+
+![Elephant and Monkey studio viewport](docs/media/studio-viewport.png)
+
+## Capabilities
 
 - Natural-language → storyboard → multi-scene project
-- **Film Director** workspace: templates, scene/shot editing, cinematic cameras, continuity checks, timeline playback with renderable transitions
-- Procedural cartoon characters + **Character Studio** (library identity, proportions, expressions, animation preview, GLB import/export)
-- **Dialogue Studio**: character dialogue, voice profiles, approximate lip-sync, SFX/music mix, SRT/VTT
-- Character presets including elephant, monkey, bear, giraffe, gorilla, and human variants
-- Environments (jungle, beach, village, indoor, …), style presets, camera keyframes, lighting, fog, soft shadows
-- Interactive studio: viewport, timeline, scene/character/film editors, undo/redo, save/export
-- Local deterministic rendering via Playwright + FFmpeg (MP4 / WebM / PNG) with mixed audio + visemes
-- **Production render engine**: persistent jobs, priority queue, local workers, profiles (720p–4K gated), artifacts, Render Dashboard
-- Offline espeak-ng TTS, procedural audio bed, dialogue ducking, subtitle cues
-- Agent Skill + Cursor / Claude / Codex / Gemini docs
-- Production MCP server (`cartoon_*` project, character, film, audio, render, and **agent workflow** tools)
-- **Agent Integrations** workspace + capability discovery (`cartoon_agent_capabilities`)
-- Production foundations: optional API auth/ACL, persisted projects, storage adapters, usage metering, Docker Compose (`deploy/`)
-- **Animation Intelligence**: additive facial / IK / retarget / acting layers + MCP tools + Studio workspace
-- Vitest + Playwright CI
+- **Character Studio** — presets, proportions, expressions, GLB import/export
+- **Film Director** — templates, cameras, continuity, timeline
+- **Dialogue Studio** — dialogue, approximate lip-sync, SFX/music, SRT/VTT
+- **Production rendering** — Playwright + FFmpeg, queue, profiles, artifacts
+- **Animation Intelligence** — facial / IK / retarget / acting layers
+- **MCP + agent docs** — Cursor & Claude verified; Codex/Gemini experimental
 
 ## Architecture
 
 ```text
-apps/studio          React + Vite creative studio
+Prompt → Storyboard → Character Studio → Film Director → Animation & Audio → Render Queue → Final Film
+```
+
+```text
+apps/studio          React + Vite creative studio + public showcase
 apps/renderer        Headless frame capture + FFmpeg encode
 apps/api             Hono project/storyboard API
 packages/*           Engines, schemas, MCP, orchestration
 skills/3d-cartoon-animator   Portable Agent Skill
 ```
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Showcase: [docs/PREMIUM-SHOWCASE-REDESIGN.md](docs/PREMIUM-SHOWCASE-REDESIGN.md)
 
-## Prerequisites
+## Example animation prompt
 
-- Node.js 22+
-- pnpm 10+
-- FFmpeg
-- Chromium/Chrome (Playwright)
+> Create a funny 3D cartoon animation of an elephant and a monkey in a jungle. The elephant crosses a wooden bridge, the bridge breaks, the elephant falls into the river and the monkey laughs. Add cinematic camera movements, funny facial expressions, colorful lighting and sound effects.
 
-## Install
+## Quick start
+
+```bash
+pnpm install
+pnpm build
+pnpm dev
+```
+
+Open the showcase → **Launch Studio** → **Open Elephant & Monkey demo** → **Play**.
+
+## Installation
+
+Prerequisites: Node.js 22+, pnpm 10+, FFmpeg, Chromium/Chrome (Playwright).
 
 ```bash
 pnpm install
 pnpm build
 ```
 
-## Quick start
+Guides: [docs/INSTALLATION.md](docs/INSTALLATION.md) · [docs/QUICKSTART.md](docs/QUICKSTART.md)
 
-```bash
-pnpm dev
-```
-
-Open the studio → **Open Elephant & Monkey demo** → **Play**.
-
-First animation tutorial: the demo prompt creates four jungle scenes (approach, bridge crossing, collapse, monkey laugh).
-
-### Screenshots
-
-![Studio dashboard](docs/media/dashboard.png)
-
-![Elephant and Monkey studio viewport](docs/media/studio-viewport.png)
-
-## Render the demo film
+## Rendering example
 
 ```bash
 pnpm --filter @cartoon/renderer build
 pnpm render:example
 ```
 
-Output lands in `render-output/elephant-monkey/film.mp4`.
+Output: `render-output/elephant-monkey/film.mp4`.
 
-### Production render queue (MCP)
+## AI agent integration
 
-```bash
-# Submit via MCP tools: cartoon_render_submit / cartoon_render_get
-# Or open Studio → Render Dashboard (configure MCP HTTP base + bearer token)
-```
-
-Docs: [RENDER-ARCHITECTURE.md](docs/RENDER-ARCHITECTURE.md) · [RENDER-MCP.md](docs/RENDER-MCP.md)
-
-## Example prompt
-
-> Create a funny 3D cartoon animation of an elephant and a monkey in a jungle. The elephant crosses a wooden bridge, the bridge breaks, the elephant falls into the river and the monkey laughs. Add cinematic camera movements, funny facial expressions, colorful lighting and sound effects.
-
-## Agent integrations
-
-| Integration     | Status                                               |
-| --------------- | ---------------------------------------------------- |
-| Cursor          | Supported                                            |
-| Claude Code     | Supported                                            |
-| ChatGPT / Codex | Partially supported / Experimental (see notes)       |
-| Gemini          | Experimental                                         |
-| MCP server      | Production STDIO + Streamable HTTP (see docs/MCP.md) |
+| Integration | Status |
+| --- | --- |
+| Cursor | Supported |
+| Claude Code / Desktop | Supported |
+| ChatGPT / Codex | Experimental |
+| Gemini | Experimental |
+| MCP server | Supported (STDIO + optional HTTP) |
 
 Skill: [`skills/3d-cartoon-animator/SKILL.md`](skills/3d-cartoon-animator/SKILL.md)  
-Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md) · [`integrations/`](integrations/) · [`docs/MCP.md`](docs/MCP.md)
+Guides: [`docs/AGENT-INTEGRATIONS.md`](docs/AGENT-INTEGRATIONS.md)
 
-### MCP quick start
+### MCP setup
 
 ```bash
 pnpm --filter @cartoon/mcp-server build
 CARTOON_WORKSPACE="$(pwd)" CARTOON_REPO_ROOT="$(pwd)" pnpm mcp
 ```
 
-Cursor/Claude configs: `integrations/cursor/mcp.json`, `integrations/claude/mcp.json`.  
-Remote HTTP: `pnpm --filter @cartoon/mcp-server start -- --http` with `CARTOON_MCP_API_TOKEN` set.
+Configs: `integrations/cursor/mcp.json`, `integrations/claude/mcp.json`.
 
-## Testing
-
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test:unit
-pnpm test:integration
-pnpm test:e2e
-pnpm build
-```
-
-## Production stack (Docker)
-
-GitHub Pages hosts the Studio SPA only. For API + MCP + Studio together:
+## GitHub Pages demonstration
 
 ```bash
-cp deploy/.env.example deploy/.env
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up --build
+pnpm -r --filter './packages/*' build
+BASE_URL=/3d-cartoon-using-java-code/ pnpm --filter @cartoon/studio build
 ```
 
-See [docs/P007-PRODUCTION-RELEASE.md](docs/P007-PRODUCTION-RELEASE.md) and [docs/OPS.md](docs/OPS.md).
+See [docs/GITHUB-PAGES-DEPLOYMENT.md](docs/GITHUB-PAGES-DEPLOYMENT.md).
+
+## Known limitations
+
+- Characters are stylized procedural meshes (not photoreal / licensed film assets)
+- Facial performance is procedural (eyes/mouth), not full facial mocap
+- GitHub Pages cannot reach local API/MCP — agent tools need a local or hosted backend
+- ChatGPT web and Gemini skill loading vary by product
+- Ultra HD depends on machine GPU/CPU capacity
 
 ## Security
 
@@ -146,15 +206,16 @@ Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## Documentation
 
+- [Premium showcase redesign](docs/PREMIUM-SHOWCASE-REDESIGN.md)
+- [Showcase asset pipeline](docs/SHOWCASE-ASSET-PIPELINE.md)
+- [Showcase character gallery](docs/SHOWCASE-CHARACTER-GALLERY.md)
+- [GitHub Pages deployment](docs/GITHUB-PAGES-DEPLOYMENT.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Installation](docs/INSTALLATION.md)
 - [Quick start](docs/QUICKSTART.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Rendering](docs/RENDERING.md)
-- [Storyboard](docs/STORYBOARD.md)
 - [Characters](docs/CHARACTER-SYSTEM.md)
-- [Audio](docs/AUDIO.md)
+- [Rendering](docs/RENDERING.md)
 - [MCP](docs/MCP.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Roadmap](docs/ROADMAP.md)
 - [P007 Production Release](docs/P007-PRODUCTION-RELEASE.md)
 - [Animation Intelligence](docs/ANIMATION-INTELLIGENCE.md)
@@ -164,10 +225,3 @@ Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - [Release process](docs/RELEASE.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
-
-## Known limitations
-
-- Facial performance is procedural (eyes/mouth), not full facial mocap or lip sync
-- MCP render tools return a local CLI plan; encoding runs on the renderer host
-- ChatGPT web and Gemini skill loading vary by product — see integration READMEs
-- Ultra HD depends on machine GPU/CPU capacity

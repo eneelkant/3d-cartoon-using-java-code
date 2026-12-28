@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('loads dashboard and opens elephant-monkey demo', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Launch Studio' }).first().click();
   await expect(page.getByRole('heading', { name: '3D Cartoon Animator Pro' })).toBeVisible();
   await page.getByRole('button', { name: /Open Elephant & Monkey demo/i }).click();
   await expect(page.getByText(/Elephant and Monkey Jungle Adventure/i).first()).toBeVisible({

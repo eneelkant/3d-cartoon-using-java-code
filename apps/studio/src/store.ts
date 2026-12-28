@@ -6,6 +6,7 @@ import { DeterministicMockDirector, storyboardToProject } from '@cartoon/storybo
 const projectStore = new ProjectStore();
 
 export type StudioView =
+  | 'showcase'
   | 'dashboard'
   | 'new'
   | 'studio'
@@ -52,7 +53,7 @@ function clone<T>(value: T): T {
 
 export const useStudioStore = create<StudioState>((set, get) => ({
   theme: 'dark',
-  view: 'dashboard',
+  view: 'showcase',
   project: null,
   selectedSceneId: null,
   playhead: 0,

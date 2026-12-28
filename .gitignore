@@ -13,6 +13,9 @@ coverage/
 *.wav
 *.mp3
 !examples/**/preview.mp4
+!apps/studio/public/showcase/**/*.mp4
+scripts/showcase-capture-bundle.js
+apps/studio/public/showcase/**/_frames/
 out/
 .tmp/
 .temp/

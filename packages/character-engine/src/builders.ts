@@ -9,6 +9,44 @@ function addShadow(mesh: THREE.Mesh): THREE.Mesh {
   return mesh;
 }
 
+/** Expressive cartoon eyes: white sclera + colored pupil + highlight. */
+function attachCartoonEyes(
+  leftEye: THREE.Mesh,
+  rightEye: THREE.Mesh,
+  head: THREE.Group,
+  opts: {
+    eyeColor: string;
+    left: THREE.Vector3;
+    right: THREE.Vector3;
+    radius?: number;
+    style?: 'toon' | 'standard';
+  },
+): void {
+  const radius = opts.radius ?? 0.08;
+  const style = opts.style ?? 'toon';
+  const sclera = mat('#ffffff', style);
+  const pupilMat = mat(opts.eyeColor, style);
+  const highlight = mat('#ffffff', style);
+
+  const geo = new THREE.SphereGeometry(radius, 16, 14);
+  leftEye.geometry = geo;
+  rightEye.geometry = geo.clone();
+  leftEye.material = sclera;
+  rightEye.material = sclera;
+  leftEye.position.copy(opts.left);
+  rightEye.position.copy(opts.right);
+  head.add(leftEye, rightEye);
+
+  for (const eye of [leftEye, rightEye]) {
+    const pupil = addShadow(new THREE.Mesh(new THREE.SphereGeometry(radius * 0.55, 12, 10), pupilMat));
+    pupil.position.set(0, 0, radius * 0.55);
+    eye.add(pupil);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.18, 8, 8), highlight);
+    glint.position.set(radius * 0.22, radius * 0.28, radius * 0.85);
+    eye.add(glint);
+  }
+}
+
 export class ElephantRig extends CharacterRig {
   constructor(id: string, appearance: CharacterAppearance) {
     super(id, 'elephant', appearance);
@@ -16,67 +54,61 @@ export class ElephantRig extends CharacterRig {
     const secondary = mat(appearance.secondaryColor);
     const accent = mat(appearance.accentColor);
 
-    const torso = addShadow(new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 16), primary));
-    torso.scale.set(1.3, 1, 1);
-    torso.position.y = 1.2;
+    const torso = addShadow(new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 24), primary));
+    torso.scale.set(1.35, 1.05, 1.15);
+    torso.position.y = 1.25;
     this.body.add(torso);
 
     for (const x of [-0.55, 0.55]) {
       for (const z of [-0.45, 0.45]) {
         const leg = addShadow(
-          new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.1, 12), secondary),
+          new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 1.15, 16), secondary),
         );
         leg.position.set(x, 0.55, z);
         this.body.add(leg);
       }
     }
 
-    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 16), primary));
-    headMesh.position.set(0.9, 1.55, 0);
-    this.head.position.set(0, 0, 0);
+    // Face along +Z so showcase cameras and biped scenes share a forward axis.
+    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.72, 28, 20), primary));
+    headMesh.position.set(0, 1.65, 0.95);
     this.head.add(headMesh);
 
     for (const side of [-1, 1]) {
-      const ear = addShadow(new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), secondary));
-      ear.position.set(0.7, 1.7, side * 0.75);
-      ear.rotation.y = side * 0.6;
+      const ear = addShadow(new THREE.Mesh(new THREE.CircleGeometry(0.72, 24), secondary));
+      ear.position.set(side * 0.78, 1.78, 0.85);
+      ear.rotation.y = side * -0.55;
       this.head.add(ear);
     }
 
     const trunk = addShadow(
-      new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 1.2, 12), primary),
+      new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 1.25, 16), primary),
     );
-    trunk.position.set(1.45, 1.0, 0);
-    trunk.rotation.z = 0.6;
+    trunk.position.set(0, 1.05, 1.55);
+    trunk.rotation.x = 0.55;
     this.head.add(trunk);
 
     for (const side of [-1, 1]) {
-      const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45, 8), accent));
-      tusk.position.set(1.2, 1.15, side * 0.25);
-      tusk.rotation.z = Math.PI;
+      const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.48, 10), accent));
+      tusk.position.set(side * 0.28, 1.2, 1.35);
+      tusk.rotation.x = Math.PI;
       this.head.add(tusk);
     }
 
-    this.setupFace(1.35, 1.75, 0.35, appearance);
-    this.root.scale.setScalar(appearance.scale);
-  }
+    attachCartoonEyes(this.leftEye, this.rightEye, this.head, {
+      eyeColor: appearance.eyeColor,
+      left: new THREE.Vector3(-0.28, 1.82, 1.45),
+      right: new THREE.Vector3(0.28, 1.82, 1.45),
+      radius: 0.11,
+    });
 
-  private setupFace(x: number, y: number, zSpread: number, appearance: CharacterAppearance): void {
-    const eyeMat = mat(appearance.eyeColor);
-    const eyeGeo = new THREE.SphereGeometry(0.1, 12, 12);
-    this.leftEye.geometry = eyeGeo;
-    this.leftEye.material = eyeMat;
-    this.rightEye.geometry = eyeGeo.clone();
-    this.rightEye.material = eyeMat;
-    this.leftEye.position.set(x, y, zSpread);
-    this.rightEye.position.set(x, y, -zSpread);
-    this.head.add(this.leftEye, this.rightEye);
-
-    this.mouth.geometry = new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI);
+    this.mouth.geometry = new THREE.TorusGeometry(0.14, 0.035, 10, 20, Math.PI);
     this.mouth.material = mat('#331111');
-    this.mouth.position.set(x + 0.15, y - 0.25, 0);
-    this.mouth.rotation.y = Math.PI / 2;
+    this.mouth.position.set(0, 1.45, 1.55);
+    this.mouth.rotation.x = Math.PI / 2;
     this.head.add(this.mouth);
+
+    this.root.scale.setScalar(appearance.scale);
   }
 }
 
@@ -87,50 +119,53 @@ export class MonkeyRig extends CharacterRig {
     const face = mat(appearance.accentColor);
     const secondary = mat(appearance.secondaryColor);
 
-    const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.55, 6, 12), primary));
+    const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.55, 8, 16), primary));
     torso.position.y = 1.0;
     this.body.add(torso);
 
     for (const x of [-0.18, 0.18]) {
-      const leg = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.35, 4, 8), primary));
+      const leg = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.35, 6, 12), primary));
       leg.position.set(x, 0.35, 0);
       this.body.add(leg);
     }
 
     for (const x of [-1, 1]) {
-      const arm = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.55, 4, 8), primary));
+      const arm = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.55, 6, 12), primary));
       arm.position.set(x * 0.45, 1.15, 0);
       arm.rotation.z = x * 0.4;
       this.body.add(arm);
     }
 
-    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 16), primary));
+    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 18), primary));
     headMesh.position.set(0, 1.7, 0);
     this.head.add(headMesh);
-    const muzzle = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), face));
-    muzzle.position.set(0, 1.58, 0.25);
+    const muzzle = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), face));
+    muzzle.position.set(0, 1.58, 0.28);
     this.head.add(muzzle);
 
+    for (const side of [-1, 1]) {
+      const ear = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), primary));
+      ear.position.set(side * 0.32, 1.88, -0.05);
+      this.head.add(ear);
+    }
+
     const tail = addShadow(
-      new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.06, 8, 16, Math.PI), secondary),
+      new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.06, 10, 20, Math.PI), secondary),
     );
     tail.position.set(0, 0.9, -0.35);
     tail.rotation.y = Math.PI;
     this.body.add(tail);
 
-    const eyeMat = mat(appearance.eyeColor);
-    const eyeGeo = new THREE.SphereGeometry(0.07, 10, 10);
-    this.leftEye.geometry = eyeGeo;
-    this.rightEye.geometry = eyeGeo.clone();
-    this.leftEye.material = eyeMat;
-    this.rightEye.material = eyeMat;
-    this.leftEye.position.set(-0.12, 1.78, 0.3);
-    this.rightEye.position.set(0.12, 1.78, 0.3);
-    this.head.add(this.leftEye, this.rightEye);
+    attachCartoonEyes(this.leftEye, this.rightEye, this.head, {
+      eyeColor: appearance.eyeColor,
+      left: new THREE.Vector3(-0.14, 1.8, 0.34),
+      right: new THREE.Vector3(0.14, 1.8, 0.34),
+      radius: 0.085,
+    });
 
-    this.mouth.geometry = new THREE.SphereGeometry(0.06, 8, 8);
+    this.mouth.geometry = new THREE.SphereGeometry(0.07, 10, 10);
     this.mouth.material = mat('#661122');
-    this.mouth.position.set(0, 1.52, 0.4);
+    this.mouth.position.set(0, 1.5, 0.45);
     this.head.add(this.mouth);
 
     this.root.scale.setScalar(appearance.scale);
@@ -155,28 +190,28 @@ export class GenericAnimalRig extends CharacterRig {
     const primary = mat(opts.bodyColor ?? appearance.primaryColor, style);
     const secondary = mat(appearance.secondaryColor, style);
 
-    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 16), primary));
+    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 20), primary));
     body.position.y = 0.9;
     const bs = opts.bodyScale ?? { x: 1.1, y: 0.9, z: 1.3 };
     body.scale.set(bs.x, bs.y, bs.z);
     this.body.add(body);
 
     if (opts.neckLength) {
-      const neck = addShadow(
-        new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, opts.neckLength, 10), primary),
+      const neckMesh = addShadow(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, opts.neckLength, 14), primary),
       );
-      neck.position.set(0, 1.2 + opts.neckLength / 2, 0.2);
-      this.head.add(neck);
+      neckMesh.position.set(0, 1.2 + opts.neckLength / 2, 0.2);
+      this.head.add(neckMesh);
     }
 
-    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), primary));
+    const headMesh = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.4, 22, 16), primary));
     headMesh.position.set(0, 1.45 + (opts.neckLength ?? 0), 0.45);
     this.head.add(headMesh);
 
     for (const x of [-0.25, 0.25]) {
       for (const z of [-0.3, 0.3]) {
         const leg = addShadow(
-          new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 8), secondary),
+          new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.7, 12), secondary),
         );
         leg.position.set(x, 0.35, z);
         this.body.add(leg);
@@ -185,32 +220,40 @@ export class GenericAnimalRig extends CharacterRig {
 
     const neck = opts.neckLength ?? 0;
     const earScale = (opts.earScale ?? 0.15) * (appearance.proportions?.earSize ?? 1);
+    if (kind === 'lion') {
+      const mane = addShadow(
+        new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.18, 10, 20), secondary),
+      );
+      mane.position.set(0, 1.45 + neck, 0.4);
+      mane.rotation.x = Math.PI / 2;
+      this.head.add(mane);
+    }
     for (const x of [-1, 1]) {
-      const ear = addShadow(new THREE.Mesh(new THREE.SphereGeometry(earScale, 10, 10), primary));
-      ear.position.set(x * 0.25, 1.7 + neck, 0.35);
+      const ear = addShadow(new THREE.Mesh(new THREE.SphereGeometry(earScale, 14, 12), primary));
+      ear.position.set(x * 0.28, 1.72 + neck, 0.35);
+      if (kind === 'rabbit') ear.scale.set(0.7, 2.4, 0.55);
       this.head.add(ear);
     }
 
     if (opts.snout) {
       const snout = addShadow(
-        new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat(appearance.accentColor, style)),
+        new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), mat(appearance.accentColor, style)),
       );
-      snout.position.set(0, 1.35 + neck, 0.7);
+      snout.position.set(0, 1.35 + neck, 0.72);
       this.head.add(snout);
     }
 
-    const eyeMat = mat(appearance.eyeColor, style);
-    this.leftEye.geometry = new THREE.SphereGeometry(0.06, 8, 8);
-    this.rightEye.geometry = this.leftEye.geometry.clone();
-    this.leftEye.material = eyeMat;
-    this.rightEye.material = eyeMat;
-    this.leftEye.position.set(-0.12, 1.52 + neck, 0.72);
-    this.rightEye.position.set(0.12, 1.52 + neck, 0.72);
-    this.head.add(this.leftEye, this.rightEye);
+    attachCartoonEyes(this.leftEye, this.rightEye, this.head, {
+      eyeColor: appearance.eyeColor,
+      left: new THREE.Vector3(-0.14, 1.55 + neck, 0.78),
+      right: new THREE.Vector3(0.14, 1.55 + neck, 0.78),
+      radius: 0.075,
+      style,
+    });
 
-    this.mouth.geometry = new THREE.SphereGeometry(0.05, 8, 8);
+    this.mouth.geometry = new THREE.SphereGeometry(0.055, 10, 10);
     this.mouth.material = mat('#441111', style);
-    this.mouth.position.set(0, 1.3 + neck, 0.78);
+    this.mouth.position.set(0, 1.28 + neck, 0.82);
     this.head.add(this.mouth);
 
     this.root.scale.setScalar(appearance.scale);
@@ -273,14 +316,13 @@ export class HumanRig extends CharacterRig {
     this.rightArm.position.set(0.4, 1.3 * scaleY, 0);
     this.rightArm.add(rightArmMesh);
 
-    const eyeMat = mat(appearance.eyeColor, style);
-    this.leftEye.geometry = new THREE.SphereGeometry(0.05, 8, 8);
-    this.rightEye.geometry = this.leftEye.geometry.clone();
-    this.leftEye.material = eyeMat;
-    this.rightEye.material = eyeMat;
-    this.leftEye.position.set(-0.09, 1.9 * scaleY, 0.24);
-    this.rightEye.position.set(0.09, 1.9 * scaleY, 0.24);
-    this.head.add(this.leftEye, this.rightEye);
+    attachCartoonEyes(this.leftEye, this.rightEye, this.head, {
+      eyeColor: appearance.eyeColor,
+      left: new THREE.Vector3(-0.1, 1.92 * scaleY, 0.26),
+      right: new THREE.Vector3(0.1, 1.92 * scaleY, 0.26),
+      radius: 0.055,
+      style,
+    });
 
     this.leftBrow.geometry = new THREE.BoxGeometry(0.08, 0.015, 0.02);
     this.rightBrow.geometry = this.leftBrow.geometry.clone();
@@ -382,17 +424,15 @@ export class FantasyRig extends CharacterRig {
       wing.rotation.y = x * 0.8;
       this.body.add(wing);
     }
-    const eyeMat = mat(appearance.eyeColor);
-    this.leftEye.geometry = new THREE.SphereGeometry(0.07, 8, 8);
-    this.rightEye.geometry = this.leftEye.geometry.clone();
-    this.leftEye.material = eyeMat;
-    this.rightEye.material = eyeMat;
-    this.leftEye.position.set(-0.12, 1.95, 0.32);
-    this.rightEye.position.set(0.12, 1.95, 0.32);
-    this.head.add(this.leftEye, this.rightEye);
-    this.mouth.geometry = new THREE.SphereGeometry(0.06, 8, 8);
+    attachCartoonEyes(this.leftEye, this.rightEye, this.head, {
+      eyeColor: appearance.eyeColor,
+      left: new THREE.Vector3(-0.14, 1.98, 0.36),
+      right: new THREE.Vector3(0.14, 1.98, 0.36),
+      radius: 0.08,
+    });
+    this.mouth.geometry = new THREE.SphereGeometry(0.07, 10, 10);
     this.mouth.material = mat(appearance.accentColor);
-    this.mouth.position.set(0, 1.75, 0.35);
+    this.mouth.position.set(0, 1.75, 0.38);
     this.head.add(this.mouth);
     this.root.scale.setScalar(appearance.scale);
   }
