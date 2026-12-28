@@ -27,6 +27,7 @@ test-results/
 *.tsbuildinfo
 .pnpm-store/
 apps/studio/dist/
+apps/event-landing/dist/
 apps/renderer/dist/
 apps/api/dist/
 packages/*/dist/
