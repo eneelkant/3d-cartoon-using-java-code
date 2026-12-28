@@ -50,3 +50,5 @@ Implementation: `shared-types` animation intelligence schemas, `character-engine
 ## Final gates
 
 After P008: Jungle Adventure E2E acceptance report, release candidate, changelog/semver, only then stable GitHub release if security gates pass.
+
+**Status (2026-12-28):** P008 merged `#11` @ `e7a79cf`. Acceptance + release audit published in `docs/ACCEPTANCE-JUNGLE-ADVENTURE.md` and `docs/RELEASE-AUDIT.md`. RC recommended; Latest stable deferred on Zod audit advisory.
