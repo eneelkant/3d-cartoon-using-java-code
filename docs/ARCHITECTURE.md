@@ -15,7 +15,7 @@
 - `storyboard-engine` — deterministic film director, templates, continuity, storyboard→project
 - `timeline-engine` — keyframes, easing, playhead, film timeline + transition windows
 - `animation-engine` — CartoonScene, camera controller, **camera director**
-- `character-engine` — procedural presets, proportions, facial expressions, visemes, clip registry, library store, GLB I/O, NL parser
+- `character-engine` — species-specific builders, geometry helpers, studio materials/lights, proportions, facial expressions, visemes, clip registry, library store, GLB I/O, NL parser (P009)
 - `scene-engine` — environments and style presets
 - `audio-engine` — TTS (espeak), visemes, mixer/ducking, procedural SFX, subtitles
 - `rendering-engine` — presets, production profiles, recovery helpers, ffmpeg arg builders

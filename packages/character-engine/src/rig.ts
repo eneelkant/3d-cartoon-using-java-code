@@ -104,45 +104,69 @@ export abstract class CharacterRig {
   setExpression(expression: Expression): void {
     this.expression = expression;
     const eyeScaleY =
-      expression === 'surprised'
-        ? 1.35
+      expression === 'surprised' || expression === 'scared'
+        ? 1.45
         : expression === 'sad' || expression === 'crying'
-          ? 0.65
+          ? 0.55
           : expression === 'angry'
-            ? 0.85
+            ? 0.8
             : expression === 'sleepy'
-              ? 0.35
-              : 1;
+              ? 0.28
+              : expression === 'curious'
+                ? 1.15
+                : expression === 'laughing'
+                  ? 0.75
+                  : 1;
     const eyeBase = this.appearance.proportions?.eyeSize ?? 1;
     this.leftEye.scale.set(eyeBase, eyeBase * eyeScaleY, eyeBase);
     this.rightEye.scale.set(eyeBase, eyeBase * eyeScaleY, eyeBase);
 
-    const mouthScale =
+    const mouthScaleY =
+      expression === 'laughing'
+        ? 2.1
+        : expression === 'happy'
+          ? 1.55
+          : expression === 'surprised' || expression === 'scared'
+            ? 1.9
+            : expression === 'sad' || expression === 'crying'
+              ? 0.65
+              : expression === 'angry'
+                ? 0.85
+                : expression === 'sleepy'
+                  ? 0.45
+                  : expression === 'curious'
+                    ? 1.15
+                    : 1;
+    const mouthScaleX =
       expression === 'laughing' || expression === 'happy'
-        ? 1.45
-        : expression === 'surprised' || expression === 'scared'
-          ? 1.6
-          : expression === 'sad' || expression === 'crying'
-            ? 0.7
-            : expression === 'sleepy'
-              ? 0.5
-              : 1;
+        ? 1.55
+        : expression === 'angry'
+          ? 0.75
+          : 1;
     const mouthW = this.appearance.facial?.mouthWidth ?? 1;
-    this.mouth.scale.set(mouthScale * mouthW, mouthScale, 1);
+    this.mouth.scale.set(mouthScaleX * mouthW, mouthScaleY, 1);
     this.mouth.rotation.z = expression === 'sad' || expression === 'crying' ? Math.PI : 0;
 
-    const browY =
+    const browTilt =
       expression === 'angry'
-        ? 0.08
-        : expression === 'surprised' || expression === 'scared'
-          ? 0.12
+        ? 0.55
+        : expression === 'sad' || expression === 'crying'
+          ? -0.4
+          : expression === 'curious'
+            ? 0.25
+            : expression === 'surprised' || expression === 'scared'
+              ? 0.05
+              : 0.12;
+    const browPitch =
+      expression === 'surprised' || expression === 'scared' || expression === 'curious'
+        ? -0.25
+        : expression === 'sleepy'
+          ? 0.35
           : 0;
-    const browZ =
-      expression === 'angry' ? 0.25 : expression === 'sad' || expression === 'crying' ? -0.2 : 0;
-    this.leftBrow.position.y = browY;
-    this.rightBrow.position.y = browY;
-    this.leftBrow.rotation.z = browZ;
-    this.rightBrow.rotation.z = -browZ;
+    this.leftBrow.rotation.z = browTilt;
+    this.rightBrow.rotation.z = -browTilt;
+    this.leftBrow.rotation.x = browPitch;
+    this.rightBrow.rotation.x = browPitch;
   }
 
   /**

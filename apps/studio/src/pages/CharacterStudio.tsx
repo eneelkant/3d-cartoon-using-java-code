@@ -32,7 +32,8 @@ export function CharacterStudio() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [wireframe, setWireframe] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
-  const [bg, setBg] = useState('#87ceeb');
+  const [bg, setBg] = useState('#e8eef5');
+  const [studioLight, setStudioLight] = useState<'neutral' | 'warm' | 'nature'>('neutral');
   const [playing, setPlaying] = useState(true);
   const [loop, setLoop] = useState(true);
   const [speed, setSpeed] = useState(1);
@@ -87,11 +88,37 @@ export function CharacterStudio() {
     const canvas = canvasRef.current;
     if (!canvas || !selected) return;
 
+    const lightProfiles = {
+      neutral: {
+        bg: '#e8eef5',
+        ambient: { color: '#ffffff', intensity: 0.55 },
+        key: { color: '#fff6e8', intensity: 1.35, position: { x: 4.5, y: 8, z: 5 } },
+        fill: { color: '#d8e8ff', intensity: 0.45, position: { x: -5, y: 3, z: -2 } },
+        ground: '#d5dde8',
+      },
+      warm: {
+        bg: '#1a1420',
+        ambient: { color: '#ffe0c0', intensity: 0.4 },
+        key: { color: '#ffd0a0', intensity: 1.5, position: { x: 3, y: 7, z: 4 } },
+        fill: { color: '#8090ff', intensity: 0.3, position: { x: -4, y: 2, z: -3 } },
+        ground: '#2a2030',
+      },
+      nature: {
+        bg: '#87b8e0',
+        ambient: { color: '#d8f0ff', intensity: 0.65 },
+        key: { color: '#fff2d0', intensity: 1.4, position: { x: 5, y: 10, z: 3 } },
+        fill: { color: '#a0d0ff', intensity: 0.4, position: { x: -4, y: 2, z: 2 } },
+        ground: '#6a9a5a',
+      },
+    } as const;
+    const profile = lightProfiles[studioLight];
+    const sceneBg = studioLight === 'neutral' && bg !== '#e8eef5' ? bg : profile.bg;
+
     const cartoon = new CartoonScene({
       width: canvas.clientWidth || 640,
       height: canvas.clientHeight || 480,
       canvas,
-      background: bg,
+      background: sceneBg,
       camera: {
         type: 'perspective',
         position: { x: 4, y: 3, z: 6 },
@@ -102,15 +129,23 @@ export function CharacterStudio() {
         keyframes: [],
       },
       lighting: {
-        ambient: { color: '#88aacc', intensity: 0.55 },
+        ambient: profile.ambient,
         lights: [
           {
             id: 'key',
             type: 'directional',
-            color: '#ffffff',
-            intensity: 1.1,
-            position: { x: 5, y: 8, z: 4 },
+            color: profile.key.color,
+            intensity: profile.key.intensity,
+            position: profile.key.position,
             castShadow: true,
+          },
+          {
+            id: 'fill',
+            type: 'directional',
+            color: profile.fill.color,
+            intensity: profile.fill.intensity,
+            position: profile.fill.position,
+            castShadow: false,
           },
         ],
         shadows: true,
@@ -147,7 +182,7 @@ export function CharacterStudio() {
 
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(8, 32),
-      new THREE.MeshStandardMaterial({ color: '#4a7c59', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: profile.ground, roughness: 1 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -191,7 +226,7 @@ export function CharacterStudio() {
       rig.dispose();
       cartoon.dispose();
     };
-  }, [selectedId, selected?.updatedAt, bg, wireframe, showGrid, rebuildKey]);
+  }, [selectedId, selected?.updatedAt, bg, studioLight, wireframe, showGrid, rebuildKey]);
 
   const persistToProject = (list: CharacterDefinition[]) => {
     if (!project) return;
@@ -455,6 +490,24 @@ export function CharacterStudio() {
                 type="checkbox"
               />
               Grid
+            </label>
+            <label className="flex items-center gap-1">
+              Lighting
+              <select
+                className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1"
+                onChange={(e) => {
+                  const next = e.target.value as 'neutral' | 'warm' | 'nature';
+                  setStudioLight(next);
+                  if (next === 'neutral') setBg('#e8eef5');
+                  if (next === 'warm') setBg('#1a1420');
+                  if (next === 'nature') setBg('#87b8e0');
+                }}
+                value={studioLight}
+              >
+                <option value="neutral">Neutral studio</option>
+                <option value="warm">Warm cinematic</option>
+                <option value="nature">Natural environment</option>
+              </select>
             </label>
             <label className="flex items-center gap-1">
               BG
